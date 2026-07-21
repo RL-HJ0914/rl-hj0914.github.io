@@ -1,0 +1,22 @@
+# Publication verification notes
+
+This internal file records the sources used to assemble the publication list. It is not linked from the public webpage.
+
+Primary references:
+
+- Hyeongjun Kim's attached curriculum vitae, revised one-page version
+- RAI Lab publication list: https://railab.kaist.ac.kr/sections/publication.html
+- Google Scholar profile: https://scholar.google.com/citations?user=2YzbVi8AAAAJ&hl=en
+- RAI Lab YouTube channel: https://www.youtube.com/@railabkaist9016
+
+Paper references:
+
+- High-speed control and navigation: https://arxiv.org/abs/2506.02835
+- Science Robotics publisher page: https://www.science.org/doi/10.1126/scirobotics.ads6192
+- State estimation: https://arxiv.org/abs/2402.00366
+- Dynamic pick-and-place: https://arxiv.org/abs/2605.15713
+- IFM: https://arxiv.org/abs/2311.02304
+- Deformable terrain: https://www.science.org/doi/10.1126/scirobotics.ade2256
+- Concurrent training: https://arxiv.org/abs/2202.05481
+
+The final ICRA 2025 author list for the state-estimation paper includes Seunghun Jeon, while an earlier arXiv version may show a shorter author list. The website follows the attached CV and the final conference listing.

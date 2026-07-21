@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#10213f"/><stop offset="1" stop-color="#146e94"/></linearGradient>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0v44" fill="none" stroke="#fff" stroke-opacity=".08"/></pattern>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#grid)"/>
+  <g fill="none" stroke="#dff7ff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M250 345h470" stroke-opacity=".25" stroke-width="3"/>
+    <path d="m315 326 45-80 54 53 72-123 58 78 54-43 53 115" stroke-width="8"/>
+    <circle cx="360" cy="246" r="11" fill="#5fe5f0" stroke="none"/>
+    <circle cx="486" cy="176" r="11" fill="#5fe5f0" stroke="none"/>
+    <circle cx="598" cy="211" r="11" fill="#5fe5f0" stroke="none"/>
+    <path d="M390 363c56-62 111-50 151-18s80 35 125-9" stroke="#5fe5f0" stroke-width="5" stroke-dasharray="10 14"/>
+  </g>
+  <text x="64" y="86" fill="#fff" font-family="Arial, sans-serif" font-size="26" font-weight="700">WHOLE-BODY ROBOT LEARNING</text>
+  <text x="64" y="120" fill="#b9d9ea" font-family="Arial, sans-serif" font-size="16" letter-spacing="3">LOCO-MANIPULATION · KINEMATIC EMBEDDINGS</text>
+</svg>

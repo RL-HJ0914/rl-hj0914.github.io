@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#201438"/><stop offset=".58" stop-color="#693c91"/><stop offset="1" stop-color="#ca5e78"/></linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0v40" fill="none" stroke="#fff" stroke-opacity=".055"/></pattern>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#grid)"/>
+  <path d="M0 430h960v110H0z" fill="#10091c" fill-opacity=".62"/>
+  <path d="M680 326h178v104H680z" fill="#f2c47d" fill-opacity=".88"/>
+  <path d="m680 326 89-45 89 45-89 44Z" fill="#ffe0a4" fill-opacity=".94"/>
+  <g fill="none" stroke="#fbf7ff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M264 298h173l47 42-86 31-147-18-45-36Z" fill="#140b23" fill-opacity=".74"/>
+    <path d="m276 353-45 71M335 361l-9 69M410 359l40 67M466 341l66 60"/>
+    <path d="M436 300 480 271l40 17 14 34-50 18"/>
+    <path d="M404 296 459 228l71-22 64 48 72 32"/>
+    <path d="m662 285 46 16-33 36"/>
+  </g>
+  <g fill="#ffadd1"><circle cx="264" cy="298" r="11"/><circle cx="437" cy="298" r="11"/><circle cx="231" cy="424" r="10"/><circle cx="326" cy="430" r="10"/><circle cx="450" cy="426" r="10"/><circle cx="532" cy="401" r="10"/><circle cx="459" cy="228" r="10"/><circle cx="530" cy="206" r="10"/><circle cx="594" cy="254" r="10"/></g>
+  <path d="M605 211c66-40 127-38 185 5" fill="none" stroke="#ffadd1" stroke-width="5" stroke-dasharray="12 14"/>
+</svg>

@@ -1,0 +1,92 @@
+# Hyeongjun Kim - Academic Website
+
+A responsive, no-build academic portfolio prepared for GitHub Pages. The site uses plain HTML, CSS, and JavaScript, so it can be deployed without a framework or package installation.
+
+## Preview locally
+
+From this directory, run:
+
+```bash
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000` in a browser.
+
+## Publish at `rl-hj0914.github.io`
+
+1. Create a **public** GitHub repository named exactly `rl-hj0914.github.io`.
+2. Upload every file and folder in this directory to the repository root.
+3. In GitHub, open **Settings -> Pages**.
+4. Select **Deploy from a branch**, then choose `main` and `/(root)`.
+5. The site will appear at `https://rl-hj0914.github.io/` after deployment finishes.
+
+A command-line workflow is included in `DEPLOYMENT.md`.
+
+## Updating the website
+
+### Biography, research interests, education, and contact
+
+Edit `index.html`.
+
+### Publications and research videos
+
+Edit:
+
+```text
+assets/js/publications.js
+```
+
+- `window.PUBLICATIONS` contains the publication records.
+- `links` may contain `project`, `paper`, `doi`, `video`, or `data`.
+- `bibtex` powers the copyable BibTeX dialog.
+- `window.RESEARCH_VIDEOS` controls the video cards.
+
+Publication and video cards use YouTube thumbnail URLs where a paper video is available. Each entry also has a local SVG fallback in `assets/images/`.
+
+### Profile photo
+
+Replace:
+
+```text
+assets/images/profile.jpg
+```
+
+Keep the same filename, or update the path in `index.html`.
+
+### CV
+
+The current CV is already included at:
+
+```text
+assets/files/Hyeongjun_Kim_CV.pdf
+```
+
+Replace that file using the same filename whenever the CV is updated. All CV links on the site will continue to work automatically.
+
+## Main files
+
+```text
+index.html                         Main page and biographical content
+404.html                           Custom not-found page
+assets/css/styles.css              Visual system and responsive layout
+assets/js/publications.js          Publication and research-video data
+assets/js/main.js                  Rendering, theme, navigation, and BibTeX dialog
+assets/images/profile.jpg          Profile portrait
+assets/images/*.svg                Local publication-image fallbacks
+assets/files/Hyeongjun_Kim_CV.pdf  Curriculum vitae
+.nojekyll                          Prevents Jekyll processing
+```
+
+## Content review checklist
+
+Before public launch, verify:
+
+- author spellings, equal-contribution marks, venues, pages, and DOI links
+- YouTube video ownership and public visibility
+- permission to use the profile photo and publication media
+- whether both email addresses should remain public
+- whether the title should remain “Ph.D. Student” or later change to “Ph.D. Candidate”
+
+## License
+
+The source code may be customized for Hyeongjun Kim's personal academic website. Publication titles, author lists, figures, thumbnails, and linked media retain their respective owners' rights.

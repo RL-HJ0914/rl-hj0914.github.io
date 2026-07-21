@@ -1,0 +1,196 @@
+(() => {
+  "use strict";
+
+  const root = document.documentElement;
+  const body = document.body;
+  const header = document.querySelector(".site-header");
+  const themeToggle = document.querySelector(".theme-toggle");
+  const menuToggle = document.querySelector(".menu-toggle");
+  const mobileNav = document.querySelector(".mobile-nav");
+  const publicationList = document.getElementById("publication-list");
+  const videoGrid = document.getElementById("research-videos");
+  const dialog = document.getElementById("bibtex-dialog");
+  const dialogTitle = document.getElementById("bibtex-title");
+  const bibtexContent = document.getElementById("bibtex-content");
+  const copyButton = document.getElementById("copy-bibtex");
+  const closeDialogButton = document.querySelector(".dialog-close");
+  const publications = Array.isArray(window.PUBLICATIONS) ? window.PUBLICATIONS : [];
+  const videos = Array.isArray(window.RESEARCH_VIDEOS) ? window.RESEARCH_VIDEOS : [];
+
+  const safeStorage = {
+    get(key) {
+      try { return window.localStorage.getItem(key); } catch { return null; }
+    },
+    set(key, value) {
+      try { window.localStorage.setItem(key, value); } catch { /* storage may be unavailable */ }
+    }
+  };
+
+  const iconMap = {
+    project: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>`,
+    paper: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>`,
+    doi: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>`,
+    video: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>`,
+    data: `<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>`,
+    bibtex: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9-3 3 3 3M16 9l3 3-3 3M14 6l-4 12"/></svg>`,
+    play: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7 8 5-8 5V7Z"/></svg>`
+  };
+
+  const labelMap = {
+    project: "Project",
+    paper: "Paper",
+    doi: "Publisher",
+    video: "Video",
+    data: "Data"
+  };
+
+  const escapeHtml = (value) => String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+
+  const formatAuthors = (authors) => authors.map((author) => {
+    const normalized = author.replaceAll("*", "").trim();
+    const safe = escapeHtml(author);
+    return /^Hyeongjun Kim$/i.test(normalized)
+      ? `<strong class="author-self">${safe}</strong>`
+      : safe;
+  }).join(", ");
+
+  const createLink = (type, href) => {
+    if (!href) return "";
+    return `<a class="paper-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${iconMap[type] || ""}<span>${labelMap[type] || escapeHtml(type)}</span></a>`;
+  };
+
+  const bindImageFallbacks = (scope = document) => {
+    scope.querySelectorAll("img[data-fallback]").forEach((image) => {
+      image.addEventListener("error", () => {
+        const alternate = image.dataset.alternate;
+        if (alternate && image.dataset.triedAlternate !== "true") {
+          image.dataset.triedAlternate = "true";
+          image.src = alternate;
+          return;
+        }
+        const fallback = image.dataset.fallback;
+        if (fallback && image.src !== fallback) {
+          image.src = fallback;
+        }
+      });
+    });
+  };
+
+  const renderPublications = () => {
+    if (!publicationList) return;
+    const sorted = [...publications].sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));
+
+    publicationList.innerHTML = sorted.map((paper) => {
+      const links = Object.entries(paper.links || {})
+        .filter(([type]) => ["project", "paper", "doi", "video", "data"].includes(type))
+        .map(([type, href]) => createLink(type, href))
+        .join("");
+      return `
+        <article class="publication-item">
+          <div class="publication-year">${paper.year}</div>
+          <div class="publication-main">
+            <h3>${escapeHtml(paper.title)}</h3>
+            <p class="publication-authors">${formatAuthors(paper.authors)}</p>
+            <p class="publication-venue">${escapeHtml(paper.venue)}</p>
+          </div>
+          <div class="publication-actions">
+            ${links}
+            <button class="bibtex-button" type="button" data-bibtex-id="${escapeHtml(paper.id)}">${iconMap.bibtex}<span>BibTeX</span></button>
+          </div>
+        </article>`;
+    }).join("");
+  };
+
+  const renderVideos = () => {
+    if (!videoGrid) return;
+    videoGrid.innerHTML = videos.map((video) => {
+      const alternateImage = video.image?.includes("maxresdefault.jpg")
+        ? video.image.replace("maxresdefault.jpg", "hqdefault.jpg")
+        : "";
+      return `
+        <a class="video-card" href="${escapeHtml(video.href)}" target="_blank" rel="noopener noreferrer">
+          <div class="video-thumb">
+            <img src="${escapeHtml(video.image)}" data-alternate="${escapeHtml(alternateImage)}" data-fallback="${escapeHtml(video.fallbackImage || "assets/images/paper-placeholder.svg")}" alt="Video thumbnail for ${escapeHtml(video.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+            <span class="media-play" aria-hidden="true">${iconMap.play}</span>
+          </div>
+          <div class="video-body">
+            <small>${escapeHtml(video.venue)}</small>
+            <h3>${escapeHtml(video.title)}</h3>
+          </div>
+        </a>`;
+    }).join("");
+    bindImageFallbacks(videoGrid);
+  };
+
+  const initTheme = () => {
+    const saved = safeStorage.get("site-theme");
+    const preferred = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    const theme = saved || preferred;
+    root.dataset.theme = theme;
+    themeToggle?.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+  };
+
+  const toggleTheme = () => {
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    safeStorage.set("site-theme", next);
+    themeToggle?.setAttribute("aria-label", next === "dark" ? "Switch to light theme" : "Switch to dark theme");
+  };
+
+  const setMenuState = (open) => {
+    body.classList.toggle("menu-open", open);
+    menuToggle?.setAttribute("aria-expanded", String(open));
+    menuToggle?.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  };
+
+  const openBibtex = (paperId) => {
+    const paper = publications.find((item) => item.id === paperId);
+    if (!paper || !dialog || !bibtexContent || !dialogTitle) return;
+    dialogTitle.textContent = paper.title;
+    bibtexContent.textContent = paper.bibtex || "BibTeX entry is not available.";
+    if (copyButton) copyButton.textContent = "Copy BibTeX";
+    dialog.showModal();
+  };
+
+  renderPublications();
+  renderVideos();
+  initTheme();
+
+  themeToggle?.addEventListener("click", toggleTheme);
+  menuToggle?.addEventListener("click", () => setMenuState(!body.classList.contains("menu-open")));
+  mobileNav?.addEventListener("click", (event) => {
+    if (event.target.closest("a")) setMenuState(false);
+  });
+  window.addEventListener("scroll", () => {
+    header?.classList.toggle("is-scrolled", window.scrollY > 8);
+  }, { passive: true });
+
+  publicationList?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-bibtex-id]");
+    if (button) openBibtex(button.dataset.bibtexId);
+  });
+
+  closeDialogButton?.addEventListener("click", () => dialog?.close());
+  dialog?.addEventListener("click", (event) => {
+    const box = dialog.getBoundingClientRect();
+    const outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+    if (outside) dialog.close();
+  });
+
+  copyButton?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(bibtexContent?.textContent || "");
+      copyButton.textContent = "Copied";
+    } catch {
+      copyButton.textContent = "Select and copy manually";
+    }
+  });
+
+  const year = document.getElementById("current-year");
+  if (year) year.textContent = new Date().getFullYear();
+})();
