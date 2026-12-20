@@ -45,7 +45,9 @@ Publication and video cards use YouTube thumbnail URLs where a paper video is av
 
 ### Hero animation
 
-The band at the top of the page is drawn by `assets/js/foothold-hero.js` on a plain canvas (no library). One foothold list drives the terrain search, the markers, and the legs, so stance feet stay on the planned points. Gait and robot dimensions are constants at the top of the file. Append `?fh_t=3.2` to the URL to freeze a frame for screenshots. With "reduce motion" enabled, a still frame is shown.
+The band at the top of the page is drawn in 3D by `assets/js/foothold-3d.js` (three.js, self-hosted subset in `assets/vendor/three/`). The motion comes from `assets/js/foothold-sim.js`, which has no drawing code: it builds stepping stones of different heights, runs a small tree search over candidate footholds each time the front feet land, commits the first step of the best branch, and moves the body and legs along the committed footholds, so stance feet stay on the selected points. The renderer shows that same tree: explored branches in grey, rejected samples in red, the selected path in the accent colour. Robot dimensions, gait, and search settings are constants at the top of the sim file.
+
+Append `?fh_t=3.2` to the URL to freeze a frame for screenshots. With "reduce motion" enabled, a still frame is shown. Browsers without WebGL or module support get the earlier 2D canvas version, `assets/js/foothold-hero.js`.
 
 ### Profile photo
 
@@ -76,7 +78,10 @@ index.html                         Main page and biographical content
 assets/css/styles.css              Visual system and responsive layout
 assets/js/publications.js          Publication and research-video data
 assets/js/main.js                  Rendering, theme, navigation, and BibTeX dialog
-assets/js/foothold-hero.js         Foothold-planning animation at the top of the page
+assets/js/foothold-3d.js           3D foothold-planning animation at the top of the page
+assets/js/foothold-sim.js          Terrain, tree search, and gait behind the animation
+assets/js/foothold-hero.js         2D fallback of the animation
+assets/vendor/three/               three.js subset used by the animation
 assets/images/profile.jpg          Profile portrait
 assets/images/*.svg                Local publication-image fallbacks
 assets/files/Hyeongjun_Kim_CV.pdf  Curriculum vitae
