@@ -39,7 +39,9 @@ const FOLD = legLength(ROBOT.limits[2][0]) + 0.01;
 const STANCE_H = 0.42;     // hip height over the foothold at mid-stance
 const SWEEP = 0.15;        // half of the hip travel while a foot pair is down
 const LEAD = 0.03;         // right legs touch down slightly after left legs
-const SPEED = 1.9;         // travel speed along the path
+const SPEED = 2.5;         // travel speed along the path, m/s
+const HOP_G = 14;          // hop height follows from the time in the air, as if under about this much gravity
+const VIEW_TAN = 0.3;      // the scene is watched from the robot's right, from this slope above level
 const STEP_MIN = 0.78;
 const STEP_MAX = 1.5;
 const STEP_NOM = 1.1;
@@ -286,9 +288,12 @@ export function createSim(seed = 20270214) {
     return best && stoneAt(best.x, best.y) === best.stone ? best : null;
   };
 
-  const hopFor = (span, dz) => {
+  /* Hop height of a step. Normally what the time in the air gives; `high` is the taller jump used to clear something. */
+  const hopFor = (span, dz, high = false) => {
     const w = (SWEEP + LEAD) / span;
-    const want = clamp(0.2 + 0.13 * (span - STEP_NOM) - 0.25 * Math.abs(dz), 0.07, 0.25);   // flat, long strides hop highest
+    const airborne = (span / SPEED) ** 2 * HOP_G / (2 * Math.PI ** 2);
+    const tall = 0.2 + 0.13 * (span - STEP_NOM) - 0.25 * Math.abs(dz);   // flat, long strides hop highest
+    const want = clamp(high ? tall : Math.min(airborne, tall), 0.06, 0.25);
     const cap = (RISE_BUDGET - Math.abs(dz) * smooth(w)) / Math.sin(Math.PI * w) ** 2;
     return Math.min(want, cap);
   };
@@ -315,7 +320,8 @@ export function createSim(seed = 20270214) {
     const y0 = parent.y - ay * HIP_SPAN;
     const pad = half + 0.05;
     const seen = new Set();
-    const own = new Set([...parent.feet, ...child.feet].map((f) => f.stone));
+    /* stones a foot stands on during this step: where the front feet leave and land, and where the hind feet still are */
+    const own = new Set([...parent.feet.map((f) => f.stone), ...child.feet.map((f) => f.stone), ...(parent.back || [])]);
     for (let ix = Math.floor((Math.min(x0, child.x) - pad) / CELL); ix <= Math.floor((Math.max(x0, child.x) + pad) / CELL); ix += 1) {
       for (let iy = Math.floor((Math.min(y0, child.y) - pad) / CELL); iy <= Math.floor((Math.max(y0, child.y) + pad) / CELL); iy += 1) {
         for (const stone of grid.get(cellKey(ix, iy)) || []) {
@@ -412,9 +418,14 @@ export function createSim(seed = 20270214) {
       roll: 0.7 * Math.atan2(feet[0].z - feet[1].z, gapWidth),
       from: { x: parent.x, y: parent.y, z: parent.z },
       feet: feet.map((f) => ({ x: f.x, y: f.y, z: f.z, stone: f.stone })),
+      back: parent.feet.map((f) => f.stone),
       S: 0, clear: [0, 0], frontAt: null, hindAt: null
     };
-    if (!legRoom(parent, node.feet, h) || !flightClear(parent, node)) return { reject: { x, y, z, why: "blocked" } };
+    if (!legRoom(parent, node.feet, h)) return { reject: { x, y, z, why: "blocked" } };
+    if (!flightClear(parent, node)) {
+      node.hop = hopFor(span, dz, true);      // jump higher to get over what is in the way
+      if (node.hop < hop + 0.02 || !flightClear(parent, node)) return { reject: { x, y, z, why: "blocked" } };
+    }
     const turn = wrap(h - parent.h);
     node.cost = 0.9 * (span - STEP_NOM) ** 2 + 0.1 * Math.abs(dz) + 0.07 * y * y + 0.25 * turn * turn + 0.12 * h * h
       + 0.25 * Math.abs(node.roll) + 0.1 * (TRACKS[0] - gapWidth);
@@ -430,30 +441,42 @@ export function createSim(seed = 20270214) {
     const nx = -Math.sin(h);
     const ny = Math.cos(h);
     const pick = easy ? 0 : randTerrain();
-    if (pick < 0.25) {
+    if (pick < 0.2) {
       const slope = randTerrain() < 0.4 ? tr(0.04, 0.14) : 0;
       const dir = tr(0, Math.PI * 2);
-      return [shape(rock(tr(0.29, 0.44)), x + tr(-0.04, 0.04), y + tr(-0.04, 0.04), tr(0, 6.3), z, { sx: slope * Math.cos(dir), sy: slope * Math.sin(dir) })];
+      return [shape(rock(tr(0.29, 0.44)), x + tr(-0.04, 0.04), y + tr(-0.04, 0.04), tr(0, 6.3), z, { sx: slope * Math.cos(dir), sy: slope * Math.sin(dir), kind: "rock" })];
     }
-    if (pick < 0.52) {             // one small stone under each foot
+    if (pick < 0.4) {              // one small stone under each foot
       return [1, -1].map((side) => {
         const local = randTerrain() < 0.55 ? round(tr(0.125, 0.165)) : rock(tr(0.16, 0.21));
-        return shape(local, x + side * nx * HIP_Y + tr(-0.02, 0.02), y + side * ny * HIP_Y + tr(-0.02, 0.02), tr(0, 6.3), z + tr(-0.08, 0.08));
+        return shape(local, x + side * nx * HIP_Y + tr(-0.02, 0.02), y + side * ny * HIP_Y + tr(-0.02, 0.02), tr(0, 6.3), z + tr(-0.08, 0.08), { kind: "pair" });
       });
     }
-    if (pick < 0.69) {             // tilted slab
-      const slope = tr(0.2, 0.38);
-      const dir = tr(0, Math.PI * 2);
-      return [shape(rect(tr(0.3, 0.44), tr(0.28, 0.4)), x, y, h + tr(-0.5, 0.5), z, { sx: slope * Math.cos(dir), sy: slope * Math.sin(dir) })];
+    if (pick < 0.6) {              // ramp: tilted along the heading, uphill or downhill, sometimes long enough for two steps
+      const long = randTerrain() < 0.35;
+      const half = long ? tr(0.68, 0.85) : tr(0.38, 0.52);
+      /* the high end may not stand more than about 0.2 m above the feet, or the body could not pass over it */
+      const slope = (long ? tr(0.2, 0.25) : Math.min(tr(0.27, 0.42), 0.2 / half)) * (randTerrain() < 0.5 ? 1 : -1);
+      const yaw = h + tr(-0.12, 0.12);
+      const ahead = 0;
+      const board = randTerrain() < 0.5 ? { thick: tr(0.05, 0.08), post: true } : {};
+      return [shape(rect(half, tr(0.3, 0.42)), x + ahead * Math.cos(yaw), y + ahead * Math.sin(yaw), yaw, z + slope * ahead,
+        { sx: slope * Math.cos(yaw), sy: slope * Math.sin(yaw), kind: "ramp", ...board })];
+    }
+    if (pick < 0.71) {             // banked slab: tilted sideways
+      const slope = tr(0.2, 0.36) * (randTerrain() < 0.5 ? 1 : -1);
+      const yaw = h + tr(-0.2, 0.2);
+      return [shape(rect(tr(0.32, 0.5), tr(0.3, 0.4)), x, y, yaw, z, { sx: -slope * Math.sin(yaw), sy: slope * Math.cos(yaw), kind: "bank" })];
     }
     if (pick < 0.82) {             // narrow beam lying across the heading
-      return [shape(rect(tr(0.5, 0.85), tr(0.085, 0.11)), x + tr(-0.03, 0.03), y, h + Math.PI / 2 + tr(-0.4, 0.4), z)];
+      return [shape(rect(tr(0.5, 0.85), tr(0.085, 0.11)), x + tr(-0.03, 0.03), y, h + Math.PI / 2 + tr(-0.4, 0.4), z, { kind: "beam" })];
     }
-    if (pick < 0.96) {             // thin plate on a post
+    if (pick < 0.95) {             // thin plate on a post, sometimes tilted along the heading
       const local = randTerrain() < 0.5 ? rock(tr(0.34, 0.48)) : rect(tr(0.3, 0.44), tr(0.27, 0.38));
-      return [shape(local, x, y, tr(0, 6.3), z, { thick: tr(0.04, 0.06), post: true })];
+      const slope = randTerrain() < 0.4 ? tr(0.12, 0.28) * (randTerrain() < 0.5 ? 1 : -1) : 0;
+      return [shape(local, x, y, tr(0, 6.3), z, { thick: tr(0.04, 0.06), post: true, sx: slope * Math.cos(h), sy: slope * Math.sin(h), kind: "plate" })];
     }
-    return [shape(rect(tr(0.5, 0.75), tr(0.42, 0.6)), x + tr(0, 0.2), y, tr(-0.2, 0.2), z)];
+    return [shape(rect(tr(0.5, 0.75), tr(0.42, 0.6)), x + tr(0, 0.2), y, tr(-0.2, 0.2), z, { kind: "slab" })];
   };
 
   const extendChain = () => {
@@ -480,7 +503,9 @@ export function createSim(seed = 20270214) {
     }
     /* Nothing fitted: clear a landing right ahead and put a plain slab there. */
     const x = last.x + 1.05;
-    const slab = finish(shape(rect(0.5, 0.45), x, last.y, 0, last.z));
+    let high = last.z;
+    for (const foot of last.feet) for (const [px, py] of foot.stone.pts) high = Math.max(high, topZ(foot.stone, px, py) - 0.1);
+    const slab = finish(shape(rect(0.5, 0.45), x, last.y, 0, high, { kind: "fallback" }));
     stones.filter((stone) => stone.cx > last.x - 0.3 && !apart(slab, stone, 0.45) && !last.feet.some((f) => f.stone === stone))
       .forEach(removeStone);
     addStone({ ...slab, keep: true });
@@ -501,6 +526,23 @@ export function createSim(seed = 20270214) {
     return best;
   };
 
+  /* tilt direction of a loose slab: mostly along the travel direction (up or down), otherwise sideways */
+  const tiltDir = () => (randTerrain() < 0.65 ? 0 : Math.PI / 2) + (randTerrain() < 0.5 ? Math.PI : 0) + tr(-0.25, 0.25);
+
+  /* Lower a stone on the camera side of the route until it no longer hides the feet standing behind it. */
+  const keepSightLine = (spec) => {
+    let top = -Infinity;
+    for (const [px, py] of spec.pts) top = Math.max(top, topZ(spec, px, py));
+    let cap = Infinity;
+    for (const node of chain) {
+      const side = node.y - HIP_Y - spec.cy;          // how far the stone is on the camera side of the feet
+      if (side <= 0 || Math.abs(node.x - spec.cx - 0.18 * side) > spec.r + 0.55) continue;
+      cap = Math.min(cap, node.z + 0.05 + Math.max(0, side - spec.r) * VIEW_TAN);
+    }
+    if (top > cap) spec.z -= top - cap + tr(0, 0.25);
+    return spec;
+  };
+
   const clutterSpec = (x, y, ref) => {
     let pick = randTerrain();
     /* tall things only just beyond the route as seen from the camera (which looks from the right), so they never hide the robot */
@@ -515,7 +557,7 @@ export function createSim(seed = 20270214) {
     if (pick < 0.4) return shape(rock(tr(0.22, 0.5)), x, y, yaw, ref.z - tr(0.6, 1.2));                         // sunken block
     if (pick < 0.52) {               // slab too steep to stand on
       const slope = tr(0.5, 0.8);
-      const dir = tr(0, Math.PI * 2);
+      const dir = tiltDir();
       return shape(rect(tr(0.3, 0.5), tr(0.25, 0.4)), x, y, yaw, ref.z + tr(-0.2, 0.3), { sx: slope * Math.cos(dir), sy: slope * Math.sin(dir) });
     }
     if (pick < 0.62) return shape(round(tr(0.06, 0.09)), x, y, yaw, ref.z + tr(-0.25, 0.3));                     // stump too small for a foot
@@ -526,7 +568,7 @@ export function createSim(seed = 20270214) {
     if (other < 0.74) return shape(randTerrain() < 0.5 ? rock(tr(0.36, 0.52)) : rect(tr(0.32, 0.5), tr(0.26, 0.4)), x, y, yaw, z, { thick: tr(0.04, 0.06), post: true });
     if (other < 0.88) {
       const slope = tr(0.15, 0.38);
-      const dir = tr(0, Math.PI * 2);
+      const dir = tiltDir();
       return shape(rect(tr(0.3, 0.48), tr(0.26, 0.4)), x, y, yaw, z, { sx: slope * Math.cos(dir), sy: slope * Math.sin(dir) });
     }
     return shape(rect(tr(0.45, 0.85), tr(0.08, 0.11)), x, y, yaw, z);
@@ -550,7 +592,7 @@ export function createSim(seed = 20270214) {
       /* patchy density: some regions stay empty so stones end up far apart */
       const patch = Math.sin(x * 0.9 + 1.3) * Math.sin(y * 1.4 + x * 0.35) + 0.45 * Math.sin(x * 2.3 + y * 0.7);
       if (patch < -0.25 && randTerrain() < 0.85) continue;
-      const spec = finish(clutterSpec(x, y, routeNear(x)));
+      const spec = keepSightLine(finish(clutterSpec(x, y, routeNear(x))));
       if (!isFree(spec, tr(0.07, 0.32))) continue;
       const stone = addStone(spec);
       if (!routeStillWorks(stone)) removeStone(stone);

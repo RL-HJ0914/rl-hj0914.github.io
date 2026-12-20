@@ -25,9 +25,9 @@ const lerp = (a, b, u) => a + (b - a) * u;
 const ease = (u) => u * u * (3 - 2 * u);
 
 const STONE_DEPTH = 4.5;    // how far solid stones reach down (they fade out before that)
-const GROW_STEP = 0.05;     // delay between tree levels
-const GROW_TIME = 0.11;     // time one branch takes to extend
-const PICK_AT = 0.25;       // when the selected path lights up
+const GROW_STEP = 0.035;     // delay between tree levels
+const GROW_TIME = 0.08;     // time one branch takes to extend
+const PICK_AT = 0.17;       // when the selected path lights up
 
 /* Non-indexed positions and normals, smooth across shallow edges and sharp across steep ones. */
 function creased(position, index, angle) {
@@ -481,7 +481,10 @@ function init() {
     });
   };
 
-  /* ---- camera ---- */
+  /* ---- camera: from the robot's right, a little above and a little behind ---- */
+  const VIEW = { elev: 17, swing: 10, far: 25, near: 15.5 };
+  const KEEP = { top: 0.12, bottom: 0.82 };   // the robot stays between these heights of the band (0 = top); the edges beyond fade out
+  const sight = new THREE.Vector3();   // degrees above level, degrees behind side-on, distance on narrow and wide screens
   const focus = { x: 0, y: 0, z: 0, ready: false };
   const target = new THREE.Vector3();
   const placeCamera = (sim, pose, dt) => {
@@ -489,16 +492,40 @@ function init() {
     const best = sim.tree.best;
     const here = sim.path[Math.max(0, sim.hindIndex - 1)].z * 0.5 + sim.path[sim.landIndex].z * 0.5;
     const ground = best.length ? lerp(here, best[best.length - 1].z, 0.4) : here;
-    const k = focus.ready ? 1 - Math.exp(-dt / 0.8) : 1;
+    const k = focus.ready ? 1 - Math.exp(-dt / 0.5) : 1;
     focus.x = pose.base.x;
     focus.y += (pose.base.y * 0.5 - focus.y) * k;
     focus.z += (ground - focus.z) * k;
     focus.ready = true;
     const wide = clamp((camera.aspect - 1.3) / 1.7, 0, 1);
-    const dist = lerp(34, 21.5, wide);
-    target.set(focus.x + lerp(0.9, 1.9, wide), focus.z + 0.25, -focus.y);
-    camera.position.set(target.x - 0.14 * dist, target.y + 0.6 * dist, target.z + 0.79 * dist);
-    camera.lookAt(target);
+    const dist = lerp(VIEW.far, VIEW.near, wide);
+    const elev = (VIEW.elev * Math.PI) / 180;
+    const swing = (VIEW.swing * Math.PI) / 180;
+    const aim = () => {
+      target.set(focus.x + lerp(0.75, 1.55, wide), focus.z + 0.3, -focus.y);
+      camera.position.set(
+        target.x - Math.sin(swing) * Math.cos(elev) * dist,
+        target.y + Math.sin(elev) * dist,
+        target.z + Math.cos(swing) * Math.cos(elev) * dist
+      );
+      camera.lookAt(target);
+      camera.updateMatrixWorld();
+    };
+    aim();
+    /* whatever the ground does, the whole robot stays inside the part of the band that is not faded out */
+    const span = (2 * dist * Math.tan((camera.fov * Math.PI) / 360)) / Math.cos(elev);   // height that fills the band
+    const high = (p, lift) => (1 - sight.copy(V(p, lift)).project(camera).y) / 2;
+    let top = high(pose.base, 0.16);
+    let bottom = top;
+    for (const leg of pose.legs) {
+      const at = high(leg.foot, 0);
+      top = Math.min(top, at);
+      bottom = Math.max(bottom, at);
+    }
+    if (bottom > KEEP.bottom) focus.z -= (bottom - KEEP.bottom) * span;
+    else if (top < KEEP.top) focus.z += (KEEP.top - top) * span;
+    aim();
+    if (scene.fog) { scene.fog.near = dist + 2.5; scene.fog.far = dist + 15; }
     sun.target.position.copy(target);
     sun.position.set(target.x - 5, target.y + 10, target.z + 3.6);
     uniforms.uFloor.value = focus.z - 1.75;
@@ -523,6 +550,7 @@ function init() {
   const probe = new THREE.Vector3();
   let worstFoot = 0;
   let slowest = 0;
+  const framing = { top: 1, bottom: 0, frames: 0, robotOut: 0, pathOut: 0 };   // screen height of the robot and the next footholds, 0 = top
 
   const frame = (dt) => {
     const began = performance.now();
@@ -554,12 +582,24 @@ function init() {
         worstFoot = Math.max(worstFoot, probe.distanceTo(V(solved.foot)));
       });
       if (dt > 0) slowest = Math.max(slowest, performance.now() - began);
-      document.documentElement.dataset.fhDebug = `footErr=${worstFoot.toFixed(5)} frameMs=${slowest.toFixed(1)} stones=${sim.stones.length} stoneVerts=${stoneCount} ribbonVerts=${vertCount} discs=${discCount}`;
+      /* where the robot and the next two selected footholds sit in the band, against the faded top 8 % and bottom 14 % */
+      const high = (p, lift = 0) => (1 - probe.copy(V(p, lift)).project(camera).y) / 2;
+      const robot = [...pose.legs.map((leg) => high(leg.foot)), high(pose.base, 0.14)];
+      const ahead = sim.tree.best.slice(0, 2).map((node) => high(node));
+      const outside = (list) => list.some((v) => v < 0.08 || v > 0.86);
+      if (dt > 0) {
+        framing.frames += 1;
+        framing.top = Math.min(framing.top, ...robot);
+        framing.bottom = Math.max(framing.bottom, ...robot);
+        if (outside(robot)) framing.robotOut += 1;
+        if (outside(ahead)) framing.pathOut += 1;
+      }
+      document.documentElement.dataset.fhDebug = `t=${sim.time.toFixed(3)} x=${pose.base.x.toFixed(3)} footErr=${worstFoot.toFixed(5)} frameMs=${slowest.toFixed(1)} robotBand=${framing.top.toFixed(2)}-${framing.bottom.toFixed(2)} robotOut=${(framing.robotOut / Math.max(1, framing.frames)).toFixed(3)} pathOut=${(framing.pathOut / Math.max(1, framing.frames)).toFixed(3)} stones=${sim.stones.length} stoneVerts=${stoneCount} ribbonVerts=${vertCount} discs=${discCount}`;
     }
   };
 
   const advance = (seconds) => {
-    for (let left = seconds; left > 1e-6; left -= 1 / 60) sim.step(Math.min(1 / 60, left));
+    for (let left = seconds; left > 1e-6; left -= 1 / 120) sim.step(Math.min(1 / 120, left));
   };
 
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -571,7 +611,7 @@ function init() {
     raf = 0;
     const dt = clamp((nowMs - last) / 1000, 0, 0.05);
     last = nowMs;
-    sim.step(dt);
+    advance(dt);
     frame(dt);
     if (visible && !document.hidden) raf = requestAnimationFrame(tick);
   };

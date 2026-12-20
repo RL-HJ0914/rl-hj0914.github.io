@@ -48,9 +48,12 @@ Publication pictures use YouTube thumbnail URLs where a paper video is available
 
 The band at the top of the page is drawn in 3D by `assets/js/foothold-3d.js` (three.js, self-hosted subset in `assets/vendor/three/`). The motion comes from `assets/js/foothold-sim.js`, which has no drawing code:
 
-- **Terrain.** Scattered stones of many kinds: rocks, stumps, narrow beams, thin plates on posts, tilted slabs, tall pillars, thin walls, sunken blocks. Each is a convex polygon with a top plane. A hidden chain of reachable stones is laid first and clutter is added around it, so a way through always exists but has to be found.
+- **Terrain.** Scattered stones of many kinds: rocks, stumps, narrow beams, thin plates on posts, ramps tilted along the travel direction (uphill and downhill), slabs banked sideways, tall pillars, thin walls, sunken blocks. Each is a convex polygon with a top plane. A hidden chain of reachable stones is laid first and clutter is added around it, so a way through always exists but has to be found.
 - **Planning.** Each time the front feet land, a small tree search over candidate footholds runs (sampled children, beam-pruned, depth 4). Each foot finds its own support, so a foot pair can stand on two different stones. Candidates are rejected for gaps, height, slope, uneven feet, reach, or a blocked flight path. The first step of the best branch is committed.
+- **Motion.** Real time, 2.5 m/s along the path. Hop height follows from the time in the air; the robot jumps higher only when something is in the way.
 - **Robot.** Raibo2: joint offsets and limits from its URDF, an analytic three-joint leg solution, and simplified link meshes in `assets/models/raibo2.json` (see the note in that folder). Stance feet stay exactly on the selected points.
+
+The camera looks from the robot's right, 17° above level (`VIEW` in the renderer). Stones on the camera side of the route are kept below the sight line to the feet (`VIEW_TAN` in the sim), so change the two together.
 
 The renderer shows that same tree: explored branches in grey, rejected samples in red, the selected path in the accent colour. Gait, limits, and search settings are constants at the top of the sim file.
 
