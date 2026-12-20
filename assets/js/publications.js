@@ -1,14 +1,81 @@
 /*
  * Publication and video data for Hyeongjun Kim's academic website.
- * Publication order and bibliographic details follow the attached CV.
+ * Entries follow the Google Scholar profile (checked Dec. 2026); details from publisher pages.
  */
 window.PUBLICATIONS = [
+  {
+    id: "raibo2-marathon-2026",
+    year: 2026,
+    title: "A Quadruped Robot Designed to Complete a Marathon on a Single Battery Charge",
+    authors: ["Choongin Lee*", "Donghoon Youm*", "Jeongsoo Park*", "Jeonghyun Lee", "Suyoung Choi", "Gwanghyeon Ji", "Juhyeok Mun", "Moonkyu Jung", "Hyungho Chris Choi", "Hyeongjun Kim", "Hyunsik Oh", "Kyungmin Nam", "Minho Lee", "Jungwoo Hur", "Donghyuk Choi", "Donggeon Kim", "Yeonsu An", "Jemin Hwangbo"],
+    venue: "Nature 658, 372-379, 2026",
+    description: "RAIBO2, an energy-efficient quadruped that completed a full marathon on a single battery charge.",
+    image: "https://i.ytimg.com/vi/-HMFoa3g9nA/maxresdefault.jpg",
+    fallbackImage: "assets/images/paper-placeholder.svg",
+    links: {
+      doi: "https://www.nature.com/articles/s41586-026-11102-5",
+      video: "https://www.youtube.com/watch?v=-HMFoa3g9nA"
+    },
+    bibtex: `@article{lee2026raibo2,
+  title={A Quadruped Robot Designed to Complete a Marathon on a Single Battery Charge},
+  author={Lee, Choongin and Youm, Donghoon and Park, Jeongsoo and Lee, Jeonghyun and Choi, Suyoung and Ji, Gwanghyeon and Mun, Juhyeok and Jung, Moonkyu and Choi, Hyungho Chris and Kim, Hyeongjun and Oh, Hyunsik and Nam, Kyungmin and Lee, Minho and Hur, Jungwoo and Choi, Donghyuk and Kim, Donggeon and An, Yeonsu and Hwangbo, Jemin},
+  journal={Nature},
+  volume={658},
+  number={8135},
+  pages={372--379},
+  year={2026},
+  doi={10.1038/s41586-026-11102-5}
+}`
+  },
+  {
+    id: "polymorph-2026",
+    year: 2026,
+    title: "PolyMorph: Learning Locomotion Policy for Cross-Embodiment Adaptation",
+    authors: ["Hyunsik Oh", "Seunghun Jeon", "Donghoon Youm", "Jungwoo Hur", "Hyeongjun Kim", "Jeong Hyun Lee", "Moonkyu Jung", "Jemin Hwangbo"],
+    venue: "IEEE Robotics and Automation Letters 11(12), 14740-14747, 2026",
+    description: "A morphology-conditioned framework that learns a single locomotion policy for heterogeneous legged robots.",
+    image: "assets/images/paper-placeholder.svg",
+    fallbackImage: "assets/images/paper-placeholder.svg",
+    links: {
+      paper: "https://arxiv.org/abs/2610.19615",
+      doi: "https://doi.org/10.1109/LRA.2026.3747582"
+    },
+    bibtex: `@article{oh2026polymorph,
+  title={PolyMorph: Learning Locomotion Policy for Cross-Embodiment Adaptation},
+  author={Oh, Hyunsik and Jeon, Seunghun and Youm, Donghoon and Hur, Jungwoo and Kim, Hyeongjun and Lee, Jeong Hyun and Jung, Moonkyu and Hwangbo, Jemin},
+  journal={IEEE Robotics and Automation Letters},
+  volume={11},
+  number={12},
+  pages={14740--14747},
+  year={2026},
+  doi={10.1109/LRA.2026.3747582}
+}`
+  },
+  {
+    id: "pake-2026",
+    year: 2026,
+    title: "PAKE: Learning Whole-Body Loco-Manipulation with Partial Kinematic Embeddings",
+    authors: ["Zhengmao He", "Moonkyu Jung", "Hyeongjun Kim", "Jiseong Lee", "Hui Zhang", "Jemin Hwangbo", "Jie Song"],
+    venue: "arXiv preprint arXiv:2607.11041, 2026",
+    description: "A whole-body loco-manipulation framework that splits the problem into partial kinematic reference generation and low-level imitation control.",
+    image: "assets/images/paper-placeholder.svg",
+    fallbackImage: "assets/images/paper-placeholder.svg",
+    links: {
+      paper: "https://arxiv.org/abs/2607.11041"
+    },
+    bibtex: `@article{he2026pake,
+  title={PAKE: Learning Whole-Body Loco-Manipulation with Partial Kinematic Embeddings},
+  author={He, Zhengmao and Jung, Moonkyu and Kim, Hyeongjun and Lee, Jiseong and Zhang, Hui and Hwangbo, Jemin and Song, Jie},
+  journal={arXiv preprint arXiv:2607.11041},
+  year={2026}
+}`
+  },
   {
     id: "dynamic-pick-place-2026",
     year: 2026,
     title: "Learning Dynamic Pick-and-Place for a Legged Manipulator",
     authors: ["Moonkyu Jung", "Jiseong Lee", "Zhengmao He", "Donghoon Youm", "Juhyeok Mun", "Hyeongjun Kim", "Hyunsik Oh", "Donghyuk Choi", "Jungwoo Hur", "Jie Song", "Jemin Hwangbo"],
-    venue: "IEEE Robotics and Automation Letters, 2026",
+    venue: "IEEE Robotics and Automation Letters 11(6), 7652-7659, 2026",
     description: "A hierarchical reinforcement-learning framework for dynamic pick-and-place with a quadruped and a six-degree-of-freedom arm.",
     image: "https://i.ytimg.com/vi/LZwVcr40aUg/maxresdefault.jpg",
     fallbackImage: "assets/images/cover-pick-place.svg",
@@ -35,7 +102,7 @@ window.PUBLICATIONS = [
     authors: ["Hyeongjun Kim", "Hyunsik Oh", "Jeongsoo Park", "Yunho Kim", "Donghoon Youm", "Moonkyu Jung", "Minho Lee", "Jemin Hwangbo"],
     venue: "Science Robotics 10(102), eads6192, 2025",
     description: "A hierarchical navigation framework that combines foothold planning with an RL-based tracking controller for high-speed traversal of complex and discrete terrain.",
-    image: "https://i.ytimg.com/vi/EZbM594T3c4/maxresdefault.jpg",
+    image: "https://i.ytimg.com/vi/EZbM594T3c4/sddefault.jpg",
     fallbackImage: "assets/images/cover-high-speed.svg",
     links: {
       paper: "https://arxiv.org/abs/2506.02835",
@@ -158,8 +225,15 @@ window.RESEARCH_VIDEOS = [
     title: "High-Speed Control and Navigation for Quadrupedal Robots on Complex and Discrete Terrain",
     venue: "Science Robotics · 2025",
     href: "https://www.youtube.com/watch?v=EZbM594T3c4",
-    image: "https://i.ytimg.com/vi/EZbM594T3c4/maxresdefault.jpg",
+    image: "https://i.ytimg.com/vi/EZbM594T3c4/sddefault.jpg",
     fallbackImage: "assets/images/cover-high-speed.svg"
+  },
+  {
+    title: "RAIBO2 Completes a Full Marathon on a Single Battery Charge",
+    venue: "Nature · 2026",
+    href: "https://www.youtube.com/watch?v=-HMFoa3g9nA",
+    image: "https://i.ytimg.com/vi/-HMFoa3g9nA/maxresdefault.jpg",
+    fallbackImage: "assets/images/paper-placeholder.svg"
   },
   {
     title: "Learning Quadrupedal Locomotion on Deformable Terrain",

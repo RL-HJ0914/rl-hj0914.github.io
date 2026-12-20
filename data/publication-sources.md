@@ -20,3 +20,11 @@ Paper references:
 - Concurrent training: https://arxiv.org/abs/2202.05481
 
 The final ICRA 2025 author list for the state-estimation paper includes Seunghun Jeon, while an earlier arXiv version may show a shorter author list. The website follows the attached CV and the final conference listing.
+
+## Update, Dec. 2026
+
+The list was synced with the Google Scholar profile (9 entries, 940 citations, h-index 6).
+
+- RAIBO2 marathon: Nature 658, 372-379 (2026), https://doi.org/10.1038/s41586-026-11102-5. Scholar still lists the 2025 Research Square preprint title; the site uses the Nature version of record.
+- PolyMorph: https://arxiv.org/abs/2610.19615, https://doi.org/10.1109/LRA.2026.3747582
+- PAKE (preprint): https://arxiv.org/abs/2607.11041

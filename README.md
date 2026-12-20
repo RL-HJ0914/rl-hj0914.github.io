@@ -43,6 +43,10 @@ assets/js/publications.js
 
 Publication and video cards use YouTube thumbnail URLs where a paper video is available. Each entry also has a local SVG fallback in `assets/images/`.
 
+### Hero animation
+
+The band at the top of the page is drawn by `assets/js/foothold-hero.js` on a plain canvas (no library). One foothold list drives the terrain search, the markers, and the legs, so stance feet stay on the planned points. Gait and robot dimensions are constants at the top of the file. Append `?fh_t=3.2` to the URL to freeze a frame for screenshots. With "reduce motion" enabled, a still frame is shown.
+
 ### Profile photo
 
 Replace:
@@ -71,6 +75,7 @@ index.html                         Main page and biographical content
 assets/css/styles.css              Visual system and responsive layout
 assets/js/publications.js          Publication and research-video data
 assets/js/main.js                  Rendering, theme, navigation, and BibTeX dialog
+assets/js/foothold-hero.js         Foothold-planning animation at the top of the page
 assets/images/profile.jpg          Profile portrait
 assets/images/*.svg                Local publication-image fallbacks
 assets/files/Hyeongjun_Kim_CV.pdf  Curriculum vitae
@@ -85,7 +90,8 @@ Before public launch, verify:
 - YouTube video ownership and public visibility
 - permission to use the profile photo and publication media
 - whether both email addresses should remain public
-- whether the title should remain “Ph.D. Student” or later change to “Ph.D. Candidate”
+- the citation count line in the Publications header (taken from Google Scholar, Dec. 2026)
+- after graduation (Feb. 2027): title, education row, and the "graduating" note in `index.html`
 
 ## License
 

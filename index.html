@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Hyeongjun Kim is a Ph.D. student in Mechanical Engineering at KAIST working on planning and control for legged robots in complex terrain.">
+  <meta name="description" content="Hyeongjun Kim is a Ph.D. candidate in Mechanical Engineering at KAIST (graduating February 2027) working on foothold planning and learning-based control for legged robots on discontinuous terrain.">
   <meta name="author" content="Hyeongjun Kim">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Hyeongjun Kim | KAIST RAI Lab">
-  <meta property="og:description" content="Planning and control for legged robots in complex and discontinuous terrain.">
+  <meta property="og:description" content="Foothold planning and learning-based control for legged robots on complex and discontinuous terrain.">
   <meta property="og:image" content="https://rl-hj0914.github.io/assets/images/profile.jpg">
   <meta property="og:url" content="https://rl-hj0914.github.io/">
   <meta name="twitter:card" content="summary">
@@ -21,7 +21,7 @@
     "@type": "Person",
     "name": "Hyeongjun Kim",
     "alternateName": "김형준",
-    "jobTitle": "Ph.D. Student",
+    "jobTitle": "Ph.D. Candidate",
     "affiliation": {
       "@type": "CollegeOrUniversity",
       "name": "Korea Advanced Institute of Science and Technology (KAIST)"
@@ -83,19 +83,34 @@
   </header>
 
   <main id="main">
+    <section class="focus-band" aria-labelledby="focus-title">
+      <div class="container">
+        <p class="section-label">Research focus</p>
+        <p class="focus-statement" id="focus-title">Foothold planning and learned control for legged robots that run across gaps, steps, and stepping stones.</p>
+      </div>
+      <div class="focus-stage">
+        <canvas id="foothold-canvas" role="img" aria-label="Animation of a quadruped robot bounding over stepping stones. Candidate footholds appear ahead of the robot, one is selected on each stone, and the feet land exactly on the selected points."></canvas>
+      </div>
+      <div class="container focus-legend" aria-hidden="true">
+        <span><i class="key key-candidate"></i>candidates</span>
+        <span><i class="key key-planned"></i>planned foothold</span>
+        <span><i class="key key-contact"></i>foot in contact</span>
+      </div>
+    </section>
+
     <section class="hero" id="about">
       <div class="container hero-layout">
         <div class="portrait-wrap">
-          <img class="portrait" src="assets/images/profile.jpg" alt="Portrait of Hyeongjun Kim" width="354" height="472">
+          <img class="portrait" src="assets/images/profile.jpg" alt="Portrait of Hyeongjun Kim" width="390" height="520">
         </div>
         <div class="hero-copy">
           <p class="research-line">Legged robotics · planning · robot learning</p>
           <h1>Hyeongjun Kim <span lang="ko">김형준</span></h1>
-          <p class="role">Ph.D. Student in Mechanical Engineering</p>
+          <p class="role">Ph.D. Candidate in Mechanical Engineering <span class="role-note">graduating Feb. 2027</span></p>
           <p class="affiliation"><a href="https://railab.kaist.ac.kr/" target="_blank" rel="noopener noreferrer">Robotics and Artificial Intelligence Laboratory</a>, KAIST</p>
 
           <div class="bio">
-            <p>I am a Ph.D. student in Mechanical Engineering at KAIST, advised by <a href="https://railab.kaist.ac.kr/" target="_blank" rel="noopener noreferrer">Prof. Jemin Hwangbo</a>.</p>
+            <p>I am a Ph.D. candidate in Mechanical Engineering at KAIST, advised by <a href="https://railab.kaist.ac.kr/" target="_blank" rel="noopener noreferrer">Prof. Jemin Hwangbo</a>, and will graduate in February 2027.</p>
             <p>My research focuses on planning and control for legged robots operating in complex terrain. In particular, I study foothold planning on discontinuous terrain, learning-based control, and long-horizon planning for reliable real-world deployment.</p>
             <p>I am open to research collaborations and research-oriented academic or industry opportunities.</p>
           </div>
@@ -103,12 +118,12 @@
           <div class="primary-links" aria-label="Primary profile links">
             <a class="button primary" href="assets/files/Hyeongjun_Kim_CV.pdf" target="_blank" rel="noopener noreferrer">Curriculum Vitae</a>
             <a class="button" href="https://scholar.google.com/citations?user=2YzbVi8AAAAJ&hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+            <a class="button" href="https://www.linkedin.com/in/%ED%98%95%EC%A4%80-%EA%B9%80-689906324/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
             <a class="button" href="mailto:kaist0914@kaist.ac.kr">Email</a>
           </div>
 
           <div class="profile-links" aria-label="External profiles">
             <a href="https://github.com/RL-HJ0914" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href="https://www.linkedin.com/in/%ED%98%95%EC%A4%80-%EA%B9%80-689906324/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
             <a href="https://orcid.org/0000-0002-1422-449X" target="_blank" rel="noopener noreferrer">ORCID</a>
             <a href="https://www.youtube.com/@sleep-and-sleep-more" target="_blank" rel="noopener noreferrer">YouTube</a>
             <span>Daejeon, Republic of Korea</span>
@@ -145,8 +160,9 @@
         <div class="section-header">
           <div>
             <p class="section-label">Publications</p>
-            <h2 id="publications-title">Peer-reviewed work</h2>
-            <p class="section-description">Publication information follows the attached curriculum vitae. My name is highlighted in each author list.</p>
+            <h2 id="publications-title">Papers</h2>
+            <p class="section-description">Journal and conference papers and preprints, newest first. My name is highlighted in each author list; * marks equal contribution.</p>
+            <p class="scholar-stats">940 citations · h-index 6 <span>Google Scholar, Dec. 2026</span></p>
           </div>
           <a class="button small" href="https://scholar.google.com/citations?user=2YzbVi8AAAAJ&hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a>
         </div>
@@ -183,8 +199,8 @@
             <h3 id="education-title">Education</h3>
             <ol class="record-list">
               <li>
-                <div><strong>Ph.D. Student, Mechanical Engineering</strong><span>KAIST</span></div>
-                <time>Mar. 2023 - Present</time>
+                <div><strong>Ph.D. in Mechanical Engineering</strong><span>KAIST · expected Feb. 2027</span></div>
+                <time>Mar. 2023 - Feb. 2027</time>
               </li>
               <li>
                 <div><strong>M.S. in Mechanical Engineering</strong><span>KAIST · summa cum laude</span></div>
@@ -239,7 +255,7 @@
     <div class="container footer-inner">
       <div>
         <strong>Hyeongjun Kim</strong>
-        <p>Ph.D. Student · Mechanical Engineering · KAIST</p>
+        <p>Ph.D. Candidate · Mechanical Engineering · KAIST</p>
       </div>
       <div class="footer-links">
         <a href="https://github.com/RL-HJ0914" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -269,5 +285,6 @@
 
   <script src="assets/js/publications.js"></script>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/foothold-hero.js"></script>
 </body>
 </html>
