@@ -28,7 +28,7 @@ A command-line workflow is included in `DEPLOYMENT.md`.
 
 Edit `index.html`.
 
-### Publications and research videos
+### Publications
 
 Edit:
 
@@ -39,9 +39,10 @@ assets/js/publications.js
 - `window.PUBLICATIONS` contains the publication records.
 - `links` may contain `project`, `paper`, `doi`, `video`, or `data`.
 - `bibtex` powers the copyable BibTeX dialog.
-- `window.RESEARCH_VIDEOS` controls the video cards.
+- The small picture beside each paper is its `image`; it links to `links.video` when there is one.
+- A paper counts as first-author work, and is shown in the highlight colour (`--mark`), when my name is first in `authors`.
 
-Publication and video cards use YouTube thumbnail URLs where a paper video is available. Each entry also has a local SVG fallback in `assets/images/`.
+Publication pictures use YouTube thumbnail URLs where a paper video is available. Each entry also has a local SVG fallback in `assets/images/`.
 
 ### Hero animation
 
@@ -82,7 +83,7 @@ Edit `cv/cv.html`, run `cv/build.sh`, and commit both. The filename stays the sa
 index.html                         Main page and biographical content
 404.html                           Custom not-found page
 assets/css/styles.css              Visual system and responsive layout
-assets/js/publications.js          Publication and research-video data
+assets/js/publications.js          Publication data
 assets/js/main.js                  Rendering, theme, navigation, and BibTeX dialog
 assets/js/foothold-3d.js           3D foothold-planning animation at the top of the page
 assets/js/foothold-sim.js          Terrain, tree search, and gait behind the animation

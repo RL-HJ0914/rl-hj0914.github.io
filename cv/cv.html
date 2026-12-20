@@ -8,7 +8,7 @@
   <!-- Source of assets/files/Hyeongjun_Kim_CV.pdf. Rebuild with cv/build.sh after editing. -->
   <style>
     @page { size: A4 portrait; margin: 10mm 15mm 8mm; }
-    :root { --ink: #15181e; --soft: #454c58; --faint: #6f7886; --line: #d9dde3; --accent: #2457a6; }
+    :root { --ink: #15181e; --soft: #454c58; --faint: #6f7886; --line: #d9dde3; --accent: #2457a6; --mark: #a85a00; }
     * { box-sizing: border-box; }
     html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body {
@@ -42,6 +42,8 @@
     .row + .row { margin-top: 1.35mm; }
     .row strong { font-size: 8.9pt; font-weight: 700; }
     .row strong small { color: var(--soft); font-size: 8.35pt; font-weight: 400; }
+    .mark, .row strong small.mark { color: var(--mark); font-weight: 700; }
+    .pubs li.first .t, .pubs li.first .a b { color: var(--mark); }
     .row time { color: var(--faint); font-size: 8pt; white-space: nowrap; padding-top: 0.2mm; }
     .row p { grid-column: 1 / -1; color: var(--soft); }
     .row p i { color: var(--ink); }
@@ -87,22 +89,6 @@
   </section>
 
   <section>
-    <h2>Education</h2>
-    <div>
-      <div class="row">
-        <strong>Ph.D. in Mechanical Engineering, KAIST</strong><time>Mar. 2023 – Feb. 2027 (expected)</time>
-        <p>Advisor: Prof. Jemin Hwangbo. Dissertation: <i>High-speed control and navigation for quadrupedal robots on discrete and unstructured outdoor terrain</i>.</p>
-      </div>
-      <div class="row">
-        <strong>M.S. in Mechanical Engineering, KAIST <small>· summa cum laude</small></strong><time>Mar. 2021 – Feb. 2023</time>
-      </div>
-      <div class="row">
-        <strong>B.S. in Mechanical Engineering, KAIST <small>· summa cum laude</small></strong><time>Mar. 2016 – Feb. 2021</time>
-      </div>
-    </div>
-  </section>
-
-  <section>
     <h2>Publications</h2>
     <div>
       <ol class="pubs">
@@ -126,10 +112,10 @@
           <span class="a">M. Jung, J. Lee, Z. He, D. Youm, J. Mun, <b>H. Kim</b>, H. Oh, D. Choi, J. Hur, J. Song, J. Hwangbo</span>
           <span class="v"><i>IEEE Robotics and Automation Letters</i> 11(6), 7652–7659, 2026</span>
         </li>
-        <li>
+        <li class="first">
           <a class="t" href="https://doi.org/10.1126/scirobotics.ads6192">High-Speed Control and Navigation for Quadrupedal Robots on Complex and Discrete Terrain</a>
           <span class="a"><b>H. Kim</b>, H. Oh, J. Park, Y. Kim, D. Youm, M. Jung, M. Lee, J. Hwangbo</span>
-          <span class="v"><i>Science Robotics</i> 10(102), eads6192, 2025 · first author</span>
+          <span class="v"><i>Science Robotics</i> 10(102), eads6192, 2025 · <b class="mark">first author</b></span>
         </li>
         <li>
           <a class="t" href="https://doi.org/10.1109/ICRA55743.2025.11127971">Legged Robot State Estimation with Invariant Extended Kalman Filter Using Neural Measurement Network</a>
@@ -152,7 +138,23 @@
           <span class="v"><i>IEEE Robotics and Automation Letters</i> 7(2), 4630–4637, 2022</span>
         </li>
       </ol>
-      <p class="note">* equal contribution. Google Scholar (Dec. 2026): 940 citations, h-index 6.</p>
+      <p class="note">* equal contribution. <span class="mark">Highlighted</span>: first-author work. Google Scholar (Dec. 2026): 940 citations, h-index 6.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Education</h2>
+    <div>
+      <div class="row">
+        <strong>Ph.D. in Mechanical Engineering, KAIST</strong><time>Mar. 2023 – Feb. 2027 (expected)</time>
+        <p>Advisor: Prof. Jemin Hwangbo. Dissertation: <i>High-speed control and navigation for quadrupedal robots on discrete and unstructured outdoor terrain</i>.</p>
+      </div>
+      <div class="row">
+        <strong>M.S. in Mechanical Engineering, KAIST <small class="mark">· summa cum laude</small></strong><time>Mar. 2021 – Feb. 2023</time>
+      </div>
+      <div class="row">
+        <strong>B.S. in Mechanical Engineering, KAIST <small class="mark">· summa cum laude</small></strong><time>Mar. 2016 – Feb. 2021</time>
+      </div>
     </div>
   </section>
 

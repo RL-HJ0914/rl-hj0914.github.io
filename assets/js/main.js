@@ -8,14 +8,12 @@
   const menuToggle = document.querySelector(".menu-toggle");
   const mobileNav = document.querySelector(".mobile-nav");
   const publicationList = document.getElementById("publication-list");
-  const videoGrid = document.getElementById("research-videos");
   const dialog = document.getElementById("bibtex-dialog");
   const dialogTitle = document.getElementById("bibtex-title");
   const bibtexContent = document.getElementById("bibtex-content");
   const copyButton = document.getElementById("copy-bibtex");
   const closeDialogButton = document.querySelector(".dialog-close");
   const publications = Array.isArray(window.PUBLICATIONS) ? window.PUBLICATIONS : [];
-  const videos = Array.isArray(window.RESEARCH_VIDEOS) ? window.RESEARCH_VIDEOS : [];
 
   const safeStorage = {
     get(key) {
@@ -51,10 +49,16 @@
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
 
+  const isSelf = (author) => /^Hyeongjun Kim\*?$/i.test(String(author).trim());
+  /* first author, or sharing first authorship (a * on both the first name and mine) */
+  const isFirstAuthor = (paper) => {
+    const authors = paper.authors || [];
+    return isSelf(authors[0]) || (String(authors[0]).includes("*") && authors.some((author) => isSelf(author) && author.includes("*")));
+  };
+
   const formatAuthors = (authors) => authors.map((author) => {
-    const normalized = author.replaceAll("*", "").trim();
     const safe = escapeHtml(author);
-    return /^Hyeongjun Kim$/i.test(normalized)
+    return isSelf(author)
       ? `<strong class="author-self">${safe}</strong>`
       : safe;
   }).join(", ");
@@ -81,6 +85,17 @@
     });
   };
 
+  /* small video still beside a paper; a link to the video when there is one */
+  const thumbFor = (paper) => {
+    const image = paper.image || paper.fallbackImage || "assets/images/paper-placeholder.svg";
+    const alternate = image.includes("maxresdefault.jpg") ? image.replace("maxresdefault.jpg", "hqdefault.jpg") : "";
+    const picture = `<img src="${escapeHtml(image)}" data-alternate="${escapeHtml(alternate)}" data-fallback="${escapeHtml(paper.fallbackImage || "assets/images/paper-placeholder.svg")}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+    const video = paper.links?.video;
+    return video
+      ? `<a class="publication-thumb" href="${escapeHtml(video)}" target="_blank" rel="noopener noreferrer" aria-label="Watch the video for ${escapeHtml(paper.title)}">${picture}<span class="media-play" aria-hidden="true">${iconMap.play}</span></a>`
+      : `<div class="publication-thumb" aria-hidden="true">${picture}</div>`;
+  };
+
   const renderPublications = () => {
     if (!publicationList) return;
     const sorted = [...publications].sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));
@@ -90,10 +105,12 @@
         .filter(([type]) => ["project", "paper", "doi", "video", "data"].includes(type))
         .map(([type, href]) => createLink(type, href))
         .join("");
+      const first = isFirstAuthor(paper);
       return `
-        <article class="publication-item">
-          <div class="publication-year">${paper.year}</div>
+        <article class="publication-item${first ? " is-first-author" : ""}">
+          ${thumbFor(paper)}
           <div class="publication-main">
+            <p class="publication-meta"><span>${paper.year}</span>${first ? `<span class="first-tag">First author</span>` : ""}</p>
             <h3>${escapeHtml(paper.title)}</h3>
             <p class="publication-authors">${formatAuthors(paper.authors)}</p>
             <p class="publication-venue">${escapeHtml(paper.venue)}</p>
@@ -104,27 +121,7 @@
           </div>
         </article>`;
     }).join("");
-  };
-
-  const renderVideos = () => {
-    if (!videoGrid) return;
-    videoGrid.innerHTML = videos.map((video) => {
-      const alternateImage = video.image?.includes("maxresdefault.jpg")
-        ? video.image.replace("maxresdefault.jpg", "hqdefault.jpg")
-        : "";
-      return `
-        <a class="video-card" href="${escapeHtml(video.href)}" target="_blank" rel="noopener noreferrer">
-          <div class="video-thumb">
-            <img src="${escapeHtml(video.image)}" data-alternate="${escapeHtml(alternateImage)}" data-fallback="${escapeHtml(video.fallbackImage || "assets/images/paper-placeholder.svg")}" alt="Video thumbnail for ${escapeHtml(video.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-            <span class="media-play" aria-hidden="true">${iconMap.play}</span>
-          </div>
-          <div class="video-body">
-            <small>${escapeHtml(video.venue)}</small>
-            <h3>${escapeHtml(video.title)}</h3>
-          </div>
-        </a>`;
-    }).join("");
-    bindImageFallbacks(videoGrid);
+    bindImageFallbacks(publicationList);
   };
 
   const initTheme = () => {
@@ -158,7 +155,6 @@
   };
 
   renderPublications();
-  renderVideos();
   initTheme();
 
   themeToggle?.addEventListener("click", toggleTheme);

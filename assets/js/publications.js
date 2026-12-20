@@ -1,5 +1,5 @@
 /*
- * Publication and video data for Hyeongjun Kim's academic website.
+ * Publication data for Hyeongjun Kim's academic website.
  * Entries follow the Google Scholar profile (checked Dec. 2026); details from publisher pages.
  */
 window.PUBLICATIONS = [
@@ -224,64 +224,5 @@ window.PUBLICATIONS = [
   year={2022},
   doi={10.1109/LRA.2022.3151396}
 }`
-  }
-];
-
-window.RESEARCH_VIDEOS = [
-  {
-    title: "High-Speed Control and Navigation for Quadrupedal Robots on Complex and Discrete Terrain",
-    venue: "Science Robotics · 2025",
-    href: "https://www.youtube.com/watch?v=EZbM594T3c4",
-    image: "https://i.ytimg.com/vi/EZbM594T3c4/sddefault.jpg",
-    fallbackImage: "assets/images/cover-high-speed.svg"
-  },
-  {
-    title: "RAIBO2 Completes a Full Marathon on a Single Battery Charge",
-    venue: "Nature · 2026",
-    href: "https://www.youtube.com/watch?v=-HMFoa3g9nA",
-    image: "https://i.ytimg.com/vi/-HMFoa3g9nA/maxresdefault.jpg",
-    fallbackImage: "assets/images/paper-placeholder.svg"
-  },
-  {
-    title: "PolyMorph: Learning Locomotion Policy for Cross-Embodiment Adaptation",
-    venue: "IEEE RA-L · 2026",
-    href: "https://www.youtube.com/watch?v=XT9RutMmEIo",
-    image: "https://i.ytimg.com/vi/XT9RutMmEIo/maxresdefault.jpg",
-    fallbackImage: "assets/images/paper-placeholder.svg"
-  },
-  {
-    title: "PAKE: Learning Whole-Body Loco-Manipulation with Partial Kinematic Embeddings",
-    venue: "IEEE RA-L · 2026",
-    href: "https://www.youtube.com/watch?v=LYUzyUugQB4",
-    image: "https://i.ytimg.com/vi/LYUzyUugQB4/maxresdefault.jpg",
-    fallbackImage: "assets/images/paper-placeholder.svg"
-  },
-  {
-    title: "Learning Quadrupedal Locomotion on Deformable Terrain",
-    venue: "Science Robotics · 2023",
-    href: "https://www.youtube.com/watch?v=dt1u8zwUMok",
-    image: "https://i.ytimg.com/vi/dt1u8zwUMok/maxresdefault.jpg",
-    fallbackImage: "assets/images/cover-deformable.svg"
-  },
-  {
-    title: "Imitating and Finetuning Model Predictive Control",
-    venue: "IEEE RA-L · 2023",
-    href: "https://www.youtube.com/watch?v=KmL7mlGBkys",
-    image: "https://i.ytimg.com/vi/KmL7mlGBkys/maxresdefault.jpg",
-    fallbackImage: "assets/images/cover-ifm.svg"
-  },
-  {
-    title: "Concurrent Training of a Control Policy and a State Estimator",
-    venue: "IEEE RA-L · 2022",
-    href: "https://www.youtube.com/watch?v=9QV0Nnm80tU",
-    image: "https://i.ytimg.com/vi/9QV0Nnm80tU/maxresdefault.jpg",
-    fallbackImage: "assets/images/cover-concurrent.svg"
-  },
-  {
-    title: "Learning Dynamic Pick-and-Place for a Legged Manipulator",
-    venue: "IEEE RA-L · 2026",
-    href: "https://www.youtube.com/watch?v=LZwVcr40aUg",
-    image: "https://i.ytimg.com/vi/LZwVcr40aUg/maxresdefault.jpg",
-    fallbackImage: "assets/images/cover-pick-place.svg"
   }
 ];
