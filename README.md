@@ -46,7 +46,7 @@ Publication pictures use YouTube thumbnail URLs where a paper video is available
 
 ### Hero animation
 
-The band at the top of the page is drawn in 3D by `assets/js/foothold-3d.js` (three.js, self-hosted subset in `assets/vendor/three/`). The motion comes from `assets/js/foothold-sim.js`, which has no drawing code:
+The "Research focus" band below the introduction is drawn in 3D by `assets/js/foothold-3d.js` (three.js, self-hosted subset in `assets/vendor/three/`). The motion comes from `assets/js/foothold-sim.js`, which has no drawing code:
 
 - **Terrain.** Scattered stones of many kinds: rocks, stumps, narrow beams, thin plates on posts, ramps tilted along the travel direction (uphill and downhill), slabs banked sideways, tall pillars, thin walls, sunken blocks. Each is a convex polygon with a top plane. A hidden chain of reachable stones is laid first and clutter is added around it, so a way through always exists but has to be found.
 - **Planning.** Each time the front feet land, a small tree search over candidate footholds runs (sampled children, beam-pruned, depth 4). Each foot finds its own support, so a foot pair can stand on two different stones. Candidates are rejected for gaps, height, slope, uneven feet, reach, or a blocked flight path. The first step of the best branch is committed.
@@ -88,7 +88,7 @@ index.html                         Main page and biographical content
 assets/css/styles.css              Visual system and responsive layout
 assets/js/publications.js          Publication data
 assets/js/main.js                  Rendering, theme, navigation, and BibTeX dialog
-assets/js/foothold-3d.js           3D foothold-planning animation at the top of the page
+assets/js/foothold-3d.js           3D foothold-planning animation below the introduction
 assets/js/foothold-sim.js          Terrain, tree search, and gait behind the animation
 assets/js/foothold-hero.js         2D fallback of the animation
 assets/vendor/three/               three.js subset used by the animation
