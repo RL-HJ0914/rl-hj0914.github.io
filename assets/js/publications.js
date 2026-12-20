@@ -34,11 +34,12 @@ window.PUBLICATIONS = [
     authors: ["Hyunsik Oh", "Seunghun Jeon", "Donghoon Youm", "Jungwoo Hur", "Hyeongjun Kim", "Jeong Hyun Lee", "Moonkyu Jung", "Jemin Hwangbo"],
     venue: "IEEE Robotics and Automation Letters 11(12), 14740-14747, 2026",
     description: "A morphology-conditioned framework that learns a single locomotion policy for heterogeneous legged robots.",
-    image: "assets/images/paper-placeholder.svg",
+    image: "https://i.ytimg.com/vi/XT9RutMmEIo/maxresdefault.jpg",
     fallbackImage: "assets/images/paper-placeholder.svg",
     links: {
       paper: "https://arxiv.org/abs/2610.19615",
-      doi: "https://doi.org/10.1109/LRA.2026.3747582"
+      doi: "https://doi.org/10.1109/LRA.2026.3747582",
+      video: "https://www.youtube.com/watch?v=XT9RutMmEIo"
     },
     bibtex: `@article{oh2026polymorph,
   title={PolyMorph: Learning Locomotion Policy for Cross-Embodiment Adaptation},
@@ -55,19 +56,25 @@ window.PUBLICATIONS = [
     id: "pake-2026",
     year: 2026,
     title: "PAKE: Learning Whole-Body Loco-Manipulation with Partial Kinematic Embeddings",
-    authors: ["Zhengmao He", "Moonkyu Jung", "Hyeongjun Kim", "Jiseong Lee", "Hui Zhang", "Jemin Hwangbo", "Jie Song"],
-    venue: "arXiv preprint arXiv:2607.11041, 2026",
+    authors: ["Zhengmao He*", "Moonkyu Jung*", "Hyeongjun Kim", "Jiseong Lee", "Hui Zhang", "Jemin Hwangbo", "Jie Song"],
+    venue: "IEEE Robotics and Automation Letters 11(12), 14948-14955, 2026",
     description: "A whole-body loco-manipulation framework that splits the problem into partial kinematic reference generation and low-level imitation control.",
-    image: "assets/images/paper-placeholder.svg",
+    image: "https://i.ytimg.com/vi/LYUzyUugQB4/maxresdefault.jpg",
     fallbackImage: "assets/images/paper-placeholder.svg",
     links: {
-      paper: "https://arxiv.org/abs/2607.11041"
+      paper: "https://arxiv.org/abs/2607.11041",
+      doi: "https://doi.org/10.1109/LRA.2026.3747622",
+      video: "https://www.youtube.com/watch?v=LYUzyUugQB4"
     },
     bibtex: `@article{he2026pake,
   title={PAKE: Learning Whole-Body Loco-Manipulation with Partial Kinematic Embeddings},
   author={He, Zhengmao and Jung, Moonkyu and Kim, Hyeongjun and Lee, Jiseong and Zhang, Hui and Hwangbo, Jemin and Song, Jie},
-  journal={arXiv preprint arXiv:2607.11041},
-  year={2026}
+  journal={IEEE Robotics and Automation Letters},
+  volume={11},
+  number={12},
+  pages={14948--14955},
+  year={2026},
+  doi={10.1109/LRA.2026.3747622}
 }`
   },
   {
@@ -233,6 +240,20 @@ window.RESEARCH_VIDEOS = [
     venue: "Nature · 2026",
     href: "https://www.youtube.com/watch?v=-HMFoa3g9nA",
     image: "https://i.ytimg.com/vi/-HMFoa3g9nA/maxresdefault.jpg",
+    fallbackImage: "assets/images/paper-placeholder.svg"
+  },
+  {
+    title: "PolyMorph: Learning Locomotion Policy for Cross-Embodiment Adaptation",
+    venue: "IEEE RA-L · 2026",
+    href: "https://www.youtube.com/watch?v=XT9RutMmEIo",
+    image: "https://i.ytimg.com/vi/XT9RutMmEIo/maxresdefault.jpg",
+    fallbackImage: "assets/images/paper-placeholder.svg"
+  },
+  {
+    title: "PAKE: Learning Whole-Body Loco-Manipulation with Partial Kinematic Embeddings",
+    venue: "IEEE RA-L · 2026",
+    href: "https://www.youtube.com/watch?v=LYUzyUugQB4",
+    image: "https://i.ytimg.com/vi/LYUzyUugQB4/maxresdefault.jpg",
     fallbackImage: "assets/images/paper-placeholder.svg"
   },
   {

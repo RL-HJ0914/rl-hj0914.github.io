@@ -59,13 +59,14 @@ Keep the same filename, or update the path in `index.html`.
 
 ### CV
 
-The current CV is already included at:
+The CV PDF is built from an HTML source:
 
 ```text
-assets/files/Hyeongjun_Kim_CV.pdf
+cv/cv.html                         CV content and layout (A4, one page)
+cv/build.sh                        Prints it to assets/files/Hyeongjun_Kim_CV.pdf with headless Chrome
 ```
 
-Replace that file using the same filename whenever the CV is updated. All CV links on the site will continue to work automatically.
+Edit `cv/cv.html`, run `cv/build.sh`, and commit both. The filename stays the same, so all CV links keep working.
 
 ## Main files
 

@@ -27,4 +27,5 @@ The list was synced with the Google Scholar profile (9 entries, 940 citations, h
 
 - RAIBO2 marathon: Nature 658, 372-379 (2026), https://doi.org/10.1038/s41586-026-11102-5. Scholar still lists the 2025 Research Square preprint title; the site uses the Nature version of record.
 - PolyMorph: https://arxiv.org/abs/2610.19615, https://doi.org/10.1109/LRA.2026.3747582
-- PAKE (preprint): https://arxiv.org/abs/2607.11041
+- PAKE: https://arxiv.org/abs/2607.11041, RA-L 11(12), 14948-14955, https://doi.org/10.1109/LRA.2026.3747622 (He and Jung equal contribution, per the RAI Lab publication list)
+- Videos (RAI Lab channel): PolyMorph https://www.youtube.com/watch?v=XT9RutMmEIo, PAKE https://www.youtube.com/watch?v=LYUzyUugQB4
