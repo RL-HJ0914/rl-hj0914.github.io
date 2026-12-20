@@ -45,9 +45,15 @@ Publication and video cards use YouTube thumbnail URLs where a paper video is av
 
 ### Hero animation
 
-The band at the top of the page is drawn in 3D by `assets/js/foothold-3d.js` (three.js, self-hosted subset in `assets/vendor/three/`). The motion comes from `assets/js/foothold-sim.js`, which has no drawing code: it builds stepping stones of different heights, runs a small tree search over candidate footholds each time the front feet land, commits the first step of the best branch, and moves the body and legs along the committed footholds, so stance feet stay on the selected points. The renderer shows that same tree: explored branches in grey, rejected samples in red, the selected path in the accent colour. Robot dimensions, gait, and search settings are constants at the top of the sim file.
+The band at the top of the page is drawn in 3D by `assets/js/foothold-3d.js` (three.js, self-hosted subset in `assets/vendor/three/`). The motion comes from `assets/js/foothold-sim.js`, which has no drawing code:
 
-Append `?fh_t=3.2` to the URL to freeze a frame for screenshots. With "reduce motion" enabled, a still frame is shown. Browsers without WebGL or module support get the earlier 2D canvas version, `assets/js/foothold-hero.js`.
+- **Terrain.** Scattered stones of many kinds: rocks, stumps, narrow beams, thin plates on posts, tilted slabs, tall pillars, thin walls, sunken blocks. Each is a convex polygon with a top plane. A hidden chain of reachable stones is laid first and clutter is added around it, so a way through always exists but has to be found.
+- **Planning.** Each time the front feet land, a small tree search over candidate footholds runs (sampled children, beam-pruned, depth 4). Each foot finds its own support, so a foot pair can stand on two different stones. Candidates are rejected for gaps, height, slope, uneven feet, reach, or a blocked flight path. The first step of the best branch is committed.
+- **Robot.** Raibo2: joint offsets and limits from its URDF, an analytic three-joint leg solution, and simplified link meshes in `assets/models/raibo2.json` (see the note in that folder). Stance feet stay exactly on the selected points.
+
+The renderer shows that same tree: explored branches in grey, rejected samples in red, the selected path in the accent colour. Gait, limits, and search settings are constants at the top of the sim file.
+
+Append `?fh_t=3.2` to the URL to freeze a frame for screenshots, and `?fh_debug=1` to write frame time and the drawn-versus-computed foot error to `data-fh-debug` on the root element. With "reduce motion" enabled, a still frame is shown. Browsers without WebGL or module support get the earlier 2D canvas version, `assets/js/foothold-hero.js`.
 
 ### Profile photo
 
@@ -82,6 +88,7 @@ assets/js/foothold-3d.js           3D foothold-planning animation at the top of 
 assets/js/foothold-sim.js          Terrain, tree search, and gait behind the animation
 assets/js/foothold-hero.js         2D fallback of the animation
 assets/vendor/three/               three.js subset used by the animation
+assets/models/raibo2.json          Simplified Raibo2 link meshes for the animation
 assets/images/profile.jpg          Profile portrait
 assets/images/*.svg                Local publication-image fallbacks
 assets/files/Hyeongjun_Kim_CV.pdf  Curriculum vitae
