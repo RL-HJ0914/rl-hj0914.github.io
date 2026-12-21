@@ -41,6 +41,8 @@ const STANCE_H = 0.42;     // hip height over the foothold at mid-stance
 const SWEEP = 0.15;        // half of the hip travel while a foot pair is down
 const LEAD = 0.03;         // right legs touch down slightly after left legs
 const SPEED = 2.5;         // travel speed along the path, m/s
+const RISE_SPEED = 7;      // fastest height change of the front or hind hips that a step may ask for, m/s
+const TURN_RATE = 12;      // fastest pitching of the body that a step may ask for, rad/s
 const HOP_G = 14;          // hop height follows from the time in the air, as if under about this much gravity
 const VIEW_TAN = 0.3;      // the scene is watched from the robot's right, from this slope above level
 const STEP_MIN = 0.78;
@@ -66,7 +68,8 @@ const FIELD = [-2.5, 3.7]; // sideways extent of the stone field
  * Shape of the thigh and the shank for the contact check, read off the link meshes. Each link is covered with small balls:
  * [forward, along the link from its upper joint, room needed below, sideways (towards the body is negative)].
  * A stone counts as touched if it comes within LIMB_R of a ball's centre sideways and reaches up to the ball.
- * The lower end of the shank sits inside the foot ball, so it needs no room of its own.
+ * The lower end of the shank sits inside the foot ball, so it needs little room of its own; the last point is the foot ball itself,
+ * which keeps a swinging foot off the edge of a stone beside its path.
  */
 const LIMB_R = 0.03;
 const THIGH_EDGE = [];
@@ -75,7 +78,8 @@ for (const d of [0.04, -0.03, -0.1]) {                                          
   for (const f of [-0.05, 0, 0.05]) THIGH_EDGE.push([f, d, 0.02, -0.063], [f, d, 0.02, -0.012]);
 }
 const SHANK_EDGE = [[-0.003, 0.055, 0.02, 0], [0, 0.01, 0.02, 0], [0.003, -0.04, 0.02, 0], [0.005, -0.09, 0.02, 0], [0.006, -0.14, 0.02, 0],
-  [0.007, -0.19, 0.012, 0], [0.008, -0.235, 0.004, 0]];
+  [0.007, -0.19, 0.012, 0], [0.008, -0.235, 0.004, 0],
+  [0, -L2, FOOT_R - 0.016, 0]];                                  // the foot ball: with the spare room added it may just rest on a surface
 const EDGE_POINTS = THIGH_EDGE.length + SHANK_EDGE.length;
 
 const REACH_SAFE = REACH - 0.03;
@@ -443,7 +447,11 @@ export function createSim(seed = 20270214) {
     const high = hopFor(span, dz, true);
     const list = [];
     for (const h of high > hop + 0.02 ? [hop, high] : [hop]) {
-      for (const win of wins) if (win[1] - win[0] >= 0.2) list.push({ win, hop: h });
+      for (const win of wins) {
+        /* a short window means a fast rise or drop of that end of the body; past RISE_SPEED it reads as a snap, so it is not offered */
+        const fastest = 1.5 * Math.abs(dz) / ((win[1] - win[0]) * span / SPEED);
+        if (win === wins[0] || (win[1] - win[0] >= 0.2 && fastest <= RISE_SPEED)) list.push({ win, hop: h });
+      }
     }
     return list;
   };
@@ -831,6 +839,7 @@ export function createSim(seed = 20270214) {
       edge.dropped = true;
       edge.ok = false;
       edge.why = "blocked";
+      for (const e of tree.edges) if (e.parent && (e.parent.dropped || e.parent.cut)) e.cut = true;     // what grew from it is not drawn
       choose(tree);
     }
   };
@@ -1138,9 +1147,13 @@ export function createSim(seed = 20270214) {
     const end = node.S + HIP_SPAN + SWEEP + LEAD + 0.04;
     let first = true;
     let hindS;
+    let pitch;
     for (let s = parent.S; s <= end; s += 0.045) {
       hindS = hindTravel(list, s, hindS);
       const p = poseAt(list, s, hindS);
+      /* the body must not snap from one pose to the next: that happens when one end drops while the other climbs within a short stretch */
+      if (slack < 0.03 && !first && Math.abs(p.pitch - pitch) > TURN_RATE * 0.045 / SPEED) return false;
+      pitch = p.pitch;
       [now, before] = [before, now];
       [ceil, ceilBefore] = [ceilBefore, ceil];
       for (let k = s <= node.S ? 0 : 2; k < 4; k += 1) {

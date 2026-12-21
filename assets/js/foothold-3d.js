@@ -424,7 +424,7 @@ function init() {
 
     tree.edges.forEach((edge) => {
       const grown = clamp((age - (edge.depth - 1) * GROW_STEP) / GROW_TIME, 0, 1);
-      if (grown <= 0) return;
+      if (grown <= 0 || edge.cut) return;
       if (!edge.ok) {
         const a = fade * (edge.why === "gap" ? 0.5 : 0.8) * (1 - 0.55 * picked);
         if (a <= 0.01) return;
