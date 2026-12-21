@@ -10,8 +10,9 @@
  * Planning: on every front-foot landing a small tree search (sampled
  * children, beam-pruned, fixed depth) picks the next footholds. Each foot
  * finds its own support, so the two feet of a pair can stand on different
- * stones. The first step of the best path is committed and the search is
- * re-rooted.
+ * stones. The best path is then checked pose by pose, exactly as it will be
+ * drawn: no part of a leg may touch a stone and planted feet must stay in
+ * reach. The first step of the path is committed and the search is re-rooted.
  *
  * Robot: Raibo2 leg geometry (joint offsets and limits from its URDF) with an
  * analytic three-joint leg solution. The bounding gait is driven only by the
@@ -54,11 +55,28 @@ const TURN_STEP = 1.0;     // largest heading change in one step
 const BODY_CLEAR = 0.3;    // stones under the body in flight must stay this far below the hip line
 const FOOT_MARGIN = 0.04;  // a foot stays this far inside the edge of its stone
 const SNAP = 0.12;         // a foot may shift this far to find support
+const FOOT_R = 0.028;      // the foot is a ball: its centre rides this far above the surface
 const TRACKS = [2 * HIP_Y, 0.3, 0.22];   // foot spacing, widest first
 const DEPTH = 4;           // search depth in steps
 const BEAM = 4;            // nodes expanded per level
 const KIDS = 4;            // children kept per expanded node
 const FIELD = [-2.5, 3.7]; // sideways extent of the stone field
+
+/*
+ * Shape of the thigh and the shank for the contact check, read off the link meshes. Each link is covered with small balls:
+ * [forward, along the link from its upper joint, room needed below, sideways (towards the body is negative)].
+ * A stone counts as touched if it comes within LIMB_R of a ball's centre sideways and reaches up to the ball.
+ * The lower end of the shank sits inside the foot ball, so it needs no room of its own.
+ */
+const LIMB_R = 0.03;
+const THIGH_EDGE = [];
+for (const d of [-0.14, -0.19, -0.24, -0.29, -0.33]) THIGH_EDGE.push([-0.052, d, 0.02, 0], [-0.008, d, 0.02, 0]);   // the bar down to the knee
+for (const d of [0.04, -0.03, -0.1]) {                                                                               // motor housing at the hip
+  for (const f of [-0.05, 0, 0.05]) THIGH_EDGE.push([f, d, 0.02, -0.063], [f, d, 0.02, -0.012]);
+}
+const SHANK_EDGE = [[-0.003, 0.055, 0.02, 0], [0, 0.01, 0.02, 0], [0.003, -0.04, 0.02, 0], [0.005, -0.09, 0.02, 0], [0.006, -0.14, 0.02, 0],
+  [0.007, -0.19, 0.012, 0], [0.008, -0.235, 0.004, 0]];
+const EDGE_POINTS = THIGH_EDGE.length + SHANK_EDGE.length;
 
 const REACH_SAFE = REACH - 0.03;
 /* how far the hips may rise by the end of stance: the leg must still reach the foot, with room for the hips swinging out in a turn */
@@ -81,16 +99,19 @@ const makeRandom = (seed) => {
 };
 
 /* --------------------------------------------------------------- leg */
-/* Joint angles that put the foot at p (torso axes, relative to the abduction joint). side: +1 left, -1 right. */
-export const legIK = (px, py, pz, side) => {
+/*
+ * Joint angles that put the foot at p (torso axes, relative to the abduction joint). side: +1 left, -1 right.
+ * `swing` is how far the leg may turn sideways: a free leg is kept from splaying, a planted one may go on to near the joint limit to hold its foot.
+ */
+export const legIK = (px, py, pz, side, swing = 1.1) => {
   const d = ROBOT.hipY;
   const drop = Math.sqrt(Math.max(py * py + pz * pz - d * d, 1e-6));
-  const q1 = clamp(wrap(Math.atan2(pz, py) - Math.atan2(-drop, side * d)), -1.1, 1.1);
+  const q1 = clamp(wrap(Math.atan2(pz, py) - Math.atan2(-drop, side * d)), -swing, swing);
   const raw = Math.hypot(px, drop);
   const dist = clamp(raw, FOLD, REACH - 0.002);
   const q3 = -Math.acos(clamp((dist * dist - L1 * L1 - L2 * L2) / (2 * L1 * L2), -1, 1));
   const q2 = Math.atan2(-px, drop) + Math.acos(clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1));
-  return { q: [q1, q2, q3], stretched: raw > dist + 1e-9, folded: raw < dist - 1e-9 };
+  return { q: [q1, q2, q3], stretched: raw > dist + 1e-9, folded: raw < dist - 1e-9, drop };
 };
 
 /* Joint positions for given angles, relative to the abduction joint. */
@@ -135,6 +156,7 @@ export function createSim(seed = 20270214) {
   /* ------------------------------------------------------------ stones */
   const stones = [];
   const grid = new Map();
+  const tops = new Map();    // highest stone top in each grid cell
   const CELL = 0.5;
   let stoneId = 0;
   let version = 0;
@@ -206,7 +228,7 @@ export function createSim(seed = 20270214) {
 
   const cellsOf = (stone) => {
     const keys = [];
-    const pad = 0.02;
+    const pad = 0.02 + LIMB_R;
     for (let ix = Math.floor((stone.cx - stone.r - pad) / CELL); ix <= Math.floor((stone.cx + stone.r + pad) / CELL); ix += 1) {
       for (let iy = Math.floor((stone.cy - stone.r - pad) / CELL); iy <= Math.floor((stone.cy + stone.r + pad) / CELL); iy += 1) keys.push(cellKey(ix, iy));
     }
@@ -216,9 +238,11 @@ export function createSim(seed = 20270214) {
     const stone = spec.edges ? spec : finish(spec);
     stone.id = stoneId += 1;
     stone.cells = cellsOf(stone);
+    stone.hi = Math.max(...stone.pts.map(([x, y]) => topZ(stone, x, y)));
     stone.cells.forEach((key) => {
       if (!grid.has(key)) grid.set(key, []);
       grid.get(key).push(stone);
+      tops.set(key, Math.max(tops.has(key) ? tops.get(key) : -Infinity, stone.hi));
     });
     stones.push(stone);
     version += 1;
@@ -228,7 +252,7 @@ export function createSim(seed = 20270214) {
     stone.cells.forEach((key) => {
       const list = grid.get(key);
       list.splice(list.indexOf(stone), 1);
-      if (!list.length) grid.delete(key);
+      if (!list.length) { grid.delete(key); tops.delete(key); } else tops.set(key, Math.max(...list.map((other) => other.hi)));
     });
     stones.splice(stones.indexOf(stone), 1);
     version += 1;
@@ -248,6 +272,16 @@ export function createSim(seed = 20270214) {
   const topAt = (x, y) => {
     const stone = stoneAt(x, y);
     return stone ? topZ(stone, x, y) : -Infinity;
+  };
+  /* True if a stone comes within LIMB_R of the point sideways and reaches up to it. Most points are above everything near them, which a single lookup settles. */
+  const buried = (x, y, z) => {
+    const key = cellKey(Math.floor(x / CELL), Math.floor(y / CELL));
+    const hi = tops.get(key);
+    if (hi === undefined || z >= hi) return false;
+    for (const stone of grid.get(key)) {
+      if (z < stone.hi && Math.hypot(x - stone.cx, y - stone.cy) <= stone.r + LIMB_R && depthIn(stone, x, y) >= -LIMB_R && z < topZ(stone, x, y)) return true;
+    }
+    return false;
   };
   const isFree = (candidate, gap) => {
     const seen = new Set();
@@ -294,15 +328,23 @@ export function createSim(seed = 20270214) {
     const airborne = (span / SPEED) ** 2 * HOP_G / (2 * Math.PI ** 2);
     const tall = 0.2 + 0.13 * (span - STEP_NOM) - 0.25 * Math.abs(dz);   // flat, long strides hop highest
     const want = clamp(high ? tall : Math.min(airborne, tall), 0.06, 0.25);
-    const cap = (RISE_BUDGET - Math.abs(dz) * smooth(w)) / Math.sin(Math.PI * w) ** 2;
-    return Math.min(want, cap);
+    return Math.min(want, RISE_BUDGET / Math.sin(Math.PI * w) ** 2);
   };
+
+  /*
+   * Share of the height change of the step into `node` that is done at fraction u of the step.
+   * It all happens inside node.win, which lies between lift-off and touchdown, so the hips stay level while the feet are down.
+   * A late window keeps the robot high until it is past the edge it jumps off; an early one lifts it before the edge it jumps onto.
+   */
+  const rise = (node, u) => smooth(clamp((u - node.win[0]) / (node.win[1] - node.win[0]), 0, 1));
+  const stanceShare = (span) => (SWEEP + LEAD) / span;
+  const plainWin = (span) => [stanceShare(span), 1 - stanceShare(span)];
 
   /* Hip-line point at fraction u of the step into `node` (straight-line version of the real path). */
   const lineAt = (node, u) => ({
     x: lerp(node.from.x, node.x, u),
     y: lerp(node.from.y, node.y, u),
-    z: lerp(node.from.z, node.z, smooth(u)) + STANCE_H + node.hop * Math.sin(Math.PI * u) ** 2
+    z: lerp(node.from.z, node.z, rise(node, u)) + STANCE_H + node.hop * Math.sin(Math.PI * u) ** 2
   });
 
   /* Hip-line height when the hips are `s` along the step into `child` (negative: still on the step before). */
@@ -315,7 +357,7 @@ export function createSim(seed = 20270214) {
   const flightClear = (parent, child) => {
     const ax = Math.cos(child.h);
     const ay = Math.sin(child.h);
-    const half = HIP_Y + 0.07;
+    const half = HIP_Y + 0.12;      // the hips swing out of the straight line in a turn
     const x0 = parent.x - ax * HIP_SPAN;
     const y0 = parent.y - ay * HIP_SPAN;
     const pad = half + 0.05;
@@ -381,6 +423,32 @@ export function createSim(seed = 20270214) {
     return true;
   };
 
+  /* Steps the full-pose check has turned down; the search does not offer them again. */
+  const barred = new Set();
+  /* Set-ups of steps that passed the full-pose check, so a step that comes up again in the next search is not checked from scratch. */
+  const settled = new Map();
+  /* The outcome of that check depends on the step and on the steps the hind legs are still on, so those make up the key. */
+  const stepKey = (parent, node) => {
+    let key = `${node.x.toFixed(3)},${node.y.toFixed(3)}`;
+    for (let n = parent, i = 0; n && i < 3; n = n.prev, i += 1) key += `|${n.x.toFixed(3)},${n.y.toFixed(3)},${n.hop.toFixed(3)},${n.win[0].toFixed(2)},${n.win[1].toFixed(2)}`;
+    return key;
+  };
+  /* Ways to take a step, plainest first: the height change spread over the whole flight, then later for a drop or earlier for a climb, then all of those with a higher hop. */
+  const setups = (span, dz) => {
+    const w = stanceShare(span);
+    const wins = Math.abs(dz) < 0.06 ? [[w, 1 - w]]
+      : dz < 0 ? [[w, 1 - w], [0.34, 1 - w], [0.46, 1 - w], [0.56, 1 - w]]
+        : [[w, 1 - w], [w, 0.66], [w, 0.54], [w, 0.44]];
+    const hop = hopFor(span, dz);
+    const high = hopFor(span, dz, true);
+    const list = [];
+    for (const h of high > hop + 0.02 ? [hop, high] : [hop]) {
+      for (const win of wins) if (win[1] - win[0] >= 0.2) list.push({ win, hop: h });
+    }
+    return list;
+  };
+  const pairKey = (parent, x, y) => `${parent.x.toFixed(3)},${parent.y.toFixed(3)},${x.toFixed(3)},${y.toFixed(3)}`;
+
   /* Try to make a child of `parent` centred at (x, y). Returns {node}, {reject} or {} (out of range). */
   const tryStep = (parent, x, y) => {
     const dx = x - parent.x;
@@ -389,6 +457,7 @@ export function createSim(seed = 20270214) {
     const h = Math.atan2(dy, dx);
     if (span < STEP_MIN || span > STEP_MAX) return {};
     if (Math.abs(h) > TURN_MAX || Math.abs(wrap(h - parent.h)) > TURN_STEP) return {};
+    if (barred.has(pairKey(parent, x, y))) return { reject: { x, y, z: topAt(x, y) > -Infinity ? topAt(x, y) : parent.z - 0.25, why: "blocked" } };
     const nx = -Math.sin(h);
     const ny = Math.cos(h);
     let feet = null;
@@ -419,12 +488,15 @@ export function createSim(seed = 20270214) {
       from: { x: parent.x, y: parent.y, z: parent.z },
       feet: feet.map((f) => ({ x: f.x, y: f.y, z: f.z, stone: f.stone })),
       back: parent.feet.map((f) => f.stone),
-      S: 0, clear: [0, 0], frontAt: null, hindAt: null
+      win: plainWin(span), lift: [0.15, 0.15], prev: parent,
+      S: parent.S + span, frontAt: null, hindAt: null
     };
     if (!legRoom(parent, node.feet, h)) return { reject: { x, y, z, why: "blocked" } };
-    if (!flightClear(parent, node)) {
-      node.hop = hopFor(span, dz, true);      // jump higher to get over what is in the way
-      if (node.hop < hop + 0.02 || !flightClear(parent, node)) return { reject: { x, y, z, why: "blocked" } };
+    const known = settled.get(stepKey(parent, node));
+    if (known) Object.assign(node, known);        // passed the full check before, set up like this
+    else {
+      const way = setups(span, dz).find((setup) => { Object.assign(node, setup); return flightClear(parent, node); });
+      if (!way) return { reject: { x, y, z, why: "blocked" } };
     }
     const turn = wrap(h - parent.h);
     node.cost = 0.9 * (span - STEP_NOM) ** 2 + 0.1 * Math.abs(dz) + 0.07 * y * y + 0.25 * turn * turn + 0.12 * h * h
@@ -498,7 +570,7 @@ export function createSim(seed = 20270214) {
       if (!specs.every((spec) => isFree(spec, 0.05)) || (specs.length > 1 && !apart(specs[0], specs[1], 0.04))) continue;
       const added = specs.map((spec) => addStone({ ...spec, keep: true }));
       const result = tryStep(last, x, y);
-      if (result.node) { chain.push(result.node); return; }
+      if (result.node && settle(last, result.node)) { chain.push(result.node); return; }
       added.forEach(removeStone);
     }
     /* Nothing fitted: clear a landing right ahead and put a plain slab there. */
@@ -511,10 +583,11 @@ export function createSim(seed = 20270214) {
     addStone({ ...slab, keep: true });
     const result = tryStep(last, x, last.y);
     fallbacks += 1;
+    if (result.node) settle(last, result.node);
     chain.push(result.node || {
       x, y: last.y, z: last.z, h: 0, span: 1.05, hop: 0.1, cost: 0, roll: 0, from: { x: last.x, y: last.y, z: last.z },
       feet: [1, -1].map((side) => ({ x, y: last.y + side * 0.15, z: last.z, stone: stones[stones.length - 1] })),
-      S: 0, clear: [0, 0], frontAt: null, hindAt: null
+      win: plainWin(1.05), lift: [0.15, 0.15], prev: last, S: last.S + 1.05, frontAt: null, hindAt: null
     });
   };
   let fallbacks = 0;
@@ -580,6 +653,14 @@ export function createSim(seed = 20270214) {
       if (node.x < near.cx - 2.2 || chain[i - 1].x > near.cx + 2.2) continue;
       const again = tryStep(chain[i - 1], node.x, node.y);
       if (!again.node || again.node.feet.some((f, k) => f.stone !== node.feet[k].stone)) return false;
+      /* a stone beside the route that reaches up to the legs may be in their way: the step must still pass as it was laid */
+      const from = chain[i - 1];
+      const ux = (node.x - from.x) / node.span;
+      const uy = (node.y - from.y) / node.span;
+      const along = (near.cx - from.x) * ux + (near.cy - from.y) * uy;
+      const aside = Math.abs((near.cy - from.y) * ux - (near.cx - from.x) * uy);
+      const floor = Math.min(node.z, from.z, from.prev ? from.prev.z : from.z);
+      if (near.hi > floor && aside < near.r + 0.55 && along > -near.r - 1.1 && along < node.span + near.r + 0.4 && !holds(from, node)) return false;
     }
     return true;
   };
@@ -603,7 +684,7 @@ export function createSim(seed = 20270214) {
   const growTerrain = (untilX) => {
     while (chain[chain.length - 1].x < untilX + 2.6) extendChain();
     const upTo = chain[chain.length - 1].x - 1.7;
-    if (upTo > filledTo + 0.5) fillClutter(upTo);
+    if (upTo > filledTo + 0.15) fillClutter(Math.min(upTo, filledTo + 0.3));   // a little at a time, so no frame has much to do
   };
 
   /* ------------------------------------------------------------ search */
@@ -647,15 +728,17 @@ export function createSim(seed = 20270214) {
       const ang = aim + sr(-0.7, 0.7);
       consider(parent.x + d * Math.cos(ang), parent.y + d * Math.sin(ang));
     }
+    const onLine = hintNode ? consider(hintNode.x, hintNode.y, 0.04) : null;     // the step already planned from here is never crowded out
     for (const node of chain) {                     // points known to lead on; a path that ends on one cannot be a dead end
       if (node.x <= parent.x + 0.3 || node.x >= parent.x + STEP_MAX) continue;
-      const made = consider(node.x, node.y);
+      const same = onLine && Math.abs(onLine.x - node.x) < 1e-9 && Math.abs(onLine.y - node.y) < 1e-9;
+      const made = same ? onLine : consider(node.x, node.y);
       if (made && made.feet.every((f, k) => f.stone === node.feet[k].stone)) made.open = true;
     }
-    if (hintNode) consider(hintNode.x, hintNode.y, 0.04);
     kids.sort((p, q) => p.cost - q.cost);
-    const kept = [];
+    const kept = onLine ? [onLine] : [];
     for (const kid of kids) {
+      if (kid === onLine) continue;
       if (kept.length >= KIDS) break;
       if (kept.every((k) => Math.hypot(k.x - kid.x, k.y - kid.y) > 0.2)) kept.push(kid);
     }
@@ -688,28 +771,100 @@ export function createSim(seed = 20270214) {
       });
       next.sort((p, q) => p.total - q.total);
       level = next.slice(0, beam);
+      const line = next.find((item) => item.hintIndex >= 0);                   // and neither is the planned path as a whole
+      if (line && !level.includes(line)) level[level.length - 1] = line;
     }
+    choose(tree);
+    return tree;
+  };
+
+  /*
+   * Mark the best path of a tree. A path that ends on the hidden route (and is nearly full length) comes first, because it is known to go on;
+   * then the deepest, then the cheapest. Dropped branches are skipped.
+   */
+  const choose = (tree) => {
+    tree.best = [];
     let leaf = null;
     tree.edges.forEach((edge) => {
+      edge.best = false;
       if (!edge.ok) return;
-      const better = !leaf || edge.depth > leaf.depth
-        || (edge.depth === leaf.depth && (Boolean(edge.to.open) > Boolean(leaf.to.open) || (Boolean(edge.to.open) === Boolean(leaf.to.open) && edge.total < leaf.total)));
+      if (edge.parent && edge.parent.dropped) edge.dropped = true;      // edges are stored level by level, so parents come first
+      if (edge.dropped) return;
+      const rank = (e) => (e.to.open && e.depth >= DEPTH - 1 ? 100 : 0) + e.depth * 10 + (e.to.open ? 1 : 0);
+      const better = !leaf || rank(edge) > rank(leaf) || (rank(edge) === rank(leaf) && edge.total < leaf.total);
       if (better) leaf = edge;
     });
     for (let edge = leaf; edge; edge = edge.parent) {
       edge.best = true;
       tree.best.unshift(edge.to);
     }
-    return tree;
+  };
+
+  /* Where the hidden route goes on from a node that stands on it, or -1. */
+  const routeIndex = (node) => chain.findIndex((c) => Math.abs(c.x - node.x) < 1e-9 && Math.abs(c.y - node.y) < 1e-9);
+
+  /*
+   * Check the chosen path pose by pose, step after step. A step that fails is shown as rejected,
+   * its branch is dropped and the next best path is chosen, until one passes in full.
+   */
+  const confirm = (tree, root) => {
+    for (;;) {
+      let from = root;
+      let failed = null;
+      for (const node of tree.best) {
+        if (!settle(from, node)) { failed = node; break; }
+        from = node;
+      }
+      if (!failed) {
+        /* "ends on the hidden route" only counts if the next step of that route really passes from here */
+        const leaf = tree.best[tree.best.length - 1];
+        if (!leaf || !leaf.open || leaf.anchored) return;
+        const onward = chain[routeIndex(leaf) + 1];
+        const probe = onward ? tryStep(leaf, onward.x, onward.y).node : null;
+        if (probe && settle(leaf, probe)) { leaf.anchored = true; return; }
+        leaf.open = false;
+        choose(tree);
+        continue;
+      }
+      barred.add(pairKey(from, failed.x, failed.y));
+      const edge = tree.edges.find((e) => e.to === failed);
+      edge.dropped = true;
+      edge.ok = false;
+      edge.why = "blocked";
+      choose(tree);
+    }
   };
 
   /* Beam-limited tree search from `root`. `hint` is the previous best path (warm start). */
-  const search = (root, hint, born) => {
+  const search = (root, planned, born) => {
     growTerrain(root.x + DEPTH * STEP_MAX + 1);
+    if (barred.size > 600) barred.clear();
+    if (settled.size > 2000) settled.clear();
+    /* the path planned so far, carried on along the hidden route if it ends there: a way that is known to go on */
+    const hint = planned ? planned.slice() : [];
+    const at = routeIndex(hint.length ? hint[hint.length - 1] : root);
+    for (let i = at + 1; at >= 0 && i < chain.length && hint.length < DEPTH; i += 1) hint.push(chain[i]);
     const tree = grow(root, hint, born, BEAM, 1);
-    if (tree.best.length >= DEPTH) return tree;
-    const wide = grow(root, hint, born, BEAM * 3, 4);
+    confirm(tree, root);
+    const leaf = tree.best[tree.best.length - 1];
+    if (tree.best.length >= DEPTH || (leaf && leaf.open && tree.best.length >= DEPTH - 1)) return tree;
+    const wide = grow(root, hint, born, BEAM * 3, 4);       // short and not known to go on: look harder
+    confirm(wide, root);
     return wide.best.length > tree.best.length ? wide : tree;
+  };
+
+  /*
+   * The search has no step left that passes the full check. Take the candidate that comes closest:
+   * the check keeps a few centimetres of spare room around the legs, and that room is given up bit by bit.
+   */
+  const rescue = (parent, last) => {
+    const options = last.edges.filter((edge) => edge.depth === 1 && edge.to.feet).map((edge) => edge.to);
+    options.push(forcedStep(parent));
+    for (const slack of [0, 0.012, 0.024, 0.035]) {
+      for (const node of options) if (settle(parent, node, slack)) return node;
+    }
+    unsure += 1;
+    return options[options.length - 1];
   };
 
   /* Last resort when the search finds nothing: head for the hidden route. */
@@ -723,7 +878,8 @@ export function createSim(seed = 20270214) {
     const span = Math.hypot(target.x - parent.x, target.y - parent.y);
     return {
       ...target, span, h: Math.atan2(target.y - parent.y, target.x - parent.x), hop: Math.max(0.05, hopFor(clamp(span, STEP_MIN, STEP_MAX), target.z - parent.z)),
-      from: { x: parent.x, y: parent.y, z: parent.z }, feet: target.feet.map((f) => ({ ...f })), S: 0, clear: [0, 0], frontAt: null, hindAt: null
+      from: { x: parent.x, y: parent.y, z: parent.z }, feet: target.feet.map((f) => ({ ...f })),
+      win: plainWin(span), lift: [0.15, 0.15], prev: parent, S: parent.S + span, frontAt: null, hindAt: null, ch: undefined, sh: undefined
     };
   };
 
@@ -737,26 +893,22 @@ export function createSim(seed = 20270214) {
   let tree = null;
   let oldTree = null;
   let forced = 0;
+  let unsure = 0;            // steps taken although the full check did not pass even with its spare room given up
 
   const commit = (node) => {
     const prev = path[path.length - 1];
+    node.prev = prev;
     node.S = prev.S + node.span;
-    [0, 1].forEach((side) => {
-      const a = prev.feet[side];
-      const b = node.feet[side];
-      let top = Math.max(a.z, b.z);
-      for (let i = 1; i < 12; i += 1) top = Math.max(top, topAt(lerp(a.x, b.x, i / 12), lerp(a.y, b.y, i / 12)));
-      node.clear[side] = top;
-    });
+    node.lift = swingLift(prev, node);
     path.push(node);
   };
 
   /* Hip-line position on the smoothed path at travel distance s. */
-  const pathAt = (s) => {
+  const pathAt = (list, s) => {
     let j = 0;
-    while (j < path.length - 2 && path[j + 1].S <= s) j += 1;
-    const a = path[j];
-    const b = path[j + 1];
+    while (j < list.length - 2 && list[j + 1].S <= s) j += 1;
+    const a = list[j];
+    const b = list[j + 1];
     const len = b.S - a.S;
     const u = clamp((s - a.S) / len, 0, 1);
     const u2 = u * u;
@@ -765,25 +917,32 @@ export function createSim(seed = 20270214) {
     const h10 = u3 - 2 * u2 + u;
     const h01 = -2 * u3 + 3 * u2;
     const h11 = u3 - u2;
+    if (a.ch === undefined) { a.ch = Math.cos(a.h); a.sh = Math.sin(a.h); }
+    if (b.ch === undefined) { b.ch = Math.cos(b.h); b.sh = Math.sin(b.h); }
     return {
-      x: h00 * a.x + h10 * len * Math.cos(a.h) + h01 * b.x + h11 * len * Math.cos(b.h),
-      y: h00 * a.y + h10 * len * Math.sin(a.h) + h01 * b.y + h11 * len * Math.sin(b.h),
-      z: lerp(a.z, b.z, smooth(u)) + STANCE_H + b.hop * Math.sin(Math.PI * u) ** 2,
+      x: h00 * a.x + h10 * len * a.ch + h01 * b.x + h11 * len * b.ch,
+      y: h00 * a.y + h10 * len * a.sh + h01 * b.y + h11 * len * b.sh,
+      z: lerp(a.z, b.z, rise(b, u)) + STANCE_H + b.hop * Math.sin(Math.PI * u) ** 2,
       roll: lerp(a.roll, b.roll, smooth(u))
     };
   };
 
   /* Travel distance of the hind hips: the point on the path one body length behind the front hips. */
-  const hindTravel = (frontS) => {
-    const front = pathAt(frontS);
+  const hindTravel = (list, frontS, near) => {
+    const front = pathAt(list, frontS);
     const gap = (s) => {
-      const p = pathAt(s);
+      const p = pathAt(list, s);
       return Math.hypot(front.x - p.x, front.y - p.y, front.z - p.z) - HIP_SPAN;
     };
     let lo = frontS - HIP_SPAN * 1.3;
     let hi = frontS - HIP_SPAN * 0.4;
-    if (gap(lo) < 0) return lo;
-    for (let i = 0; i < 16; i += 1) {
+    let rounds = 11;
+    if (near !== undefined && gap(near - 0.03) > 0 && gap(near + 0.12) < 0) {      // close to the last answer: a short bracket will do
+      lo = near - 0.03;
+      hi = near + 0.12;
+      rounds = 8;
+    } else if (gap(lo) < 0) return lo;
+    for (let i = 0; i < rounds; i += 1) {
       const mid = (lo + hi) / 2;
       if (gap(mid) > 0) lo = mid; else hi = mid;
     }
@@ -791,30 +950,45 @@ export function createSim(seed = 20270214) {
   };
 
   /* Where one foot is, given the travel distance of its hip. */
-  const footAt = (hipS, side) => {
+  const footAt = (list, hipS, side) => {
     const shift = side ? LEAD : 0;
     let j = 0;
-    while (j < path.length - 2 && path[j + 1].S - SWEEP + shift <= hipS) j += 1;
-    const a = path[j];
-    const b = path[j + 1];
+    while (j < list.length - 2 && list[j + 1].S - SWEEP + shift <= hipS) j += 1;
+    const a = list[j];
+    const b = list[j + 1];
     const from = a.feet[side];
-    if (hipS <= a.S + SWEEP + shift) return { x: from.x, y: from.y, z: from.z, down: true };
+    if (hipS <= a.S + SWEEP + shift) return { x: from.x, y: from.y, z: from.z + FOOT_R, down: true };
     const to = b.feet[side];
     const u = clamp((hipS - a.S - SWEEP - shift) / (b.S - a.S - 2 * SWEEP), 0, 1);
     const e = smooth(u);
-    const lift = Math.max(0.15, b.clear[side] + 0.1 - (from.z + to.z) / 2);
     return {
       x: lerp(from.x, to.x, e),
       y: lerp(from.y, to.y, e),
-      z: lerp(from.z, to.z, e) + lift * Math.sin(Math.PI * u) ** 1.2,
+      z: lerp(from.z, to.z, rise(b, clamp((hipS - a.S) / (b.S - a.S), 0, 1))) + FOOT_R + b.lift[side] * Math.sin(Math.PI * u) ** 1.2,
       down: false
     };
   };
 
+  /* How high each front foot must swing on the step parent -> node to pass over what lies under its way. */
+  const swingLift = (parent, node) => [0, 1].map((side) => {
+    const a = parent.feet[side];
+    const b = node.feet[side];
+    const shift = side ? LEAD : 0;
+    let lift = 0.15;
+    for (let i = 1; i < 12; i += 1) {
+      const e = i / 12;
+      const u = 0.5 - Math.sin(Math.asin(1 - 2 * e) / 3);                    // swing fraction at which the foot is this far along
+      const base = lerp(a.z, b.z, rise(node, (SWEEP + shift + u * (node.span - 2 * SWEEP)) / node.span));
+      const top = topAt(lerp(a.x, b.x, e), lerp(a.y, b.y, e));
+      lift = Math.max(lift, (top + 0.07 - base) / Math.max(Math.sin(Math.PI * u) ** 1.2, 0.3));
+    }
+    return Math.min(lift, 0.4);
+  });
+
   /* Full robot pose: torso frame plus four solved legs (order FL, FR, HL, HR). */
-  const pose = () => {
-    const front = pathAt(travel + HIP_SPAN / 2);
-    const hind = pathAt(hindS);
+  const poseAt = (list, frontS, hindAtS) => {
+    const front = pathAt(list, frontS);
+    const hind = pathAt(list, hindAtS);
     const dx = front.x - hind.x;
     const dy = front.y - hind.y;
     const dz = front.z - hind.z;
@@ -839,8 +1013,8 @@ export function createSim(seed = 20270214) {
       y: base.y + fwd.y * bx + left.y * by + up.y * bz,
       z: base.z + fwd.z * bx + left.z * by + up.z * bz
     });
-    const order = [[1, 1, travel + HIP_SPAN / 2], [1, -1, travel + HIP_SPAN / 2], [-1, 1, hindS], [-1, -1, hindS]];
-    const targets = order.map(([, side, hipS]) => footAt(hipS, side > 0 ? 0 : 1));
+    const order = [[1, 1, frontS], [1, -1, frontS], [-1, 1, hindAtS], [-1, -1, hindAtS]];
+    const targets = order.map(([, side, hipS]) => footAt(list, hipS, side > 0 ? 0 : 1));
     /* a planted foot never moves: if a stance leg would have to over-extend, the torso gives way towards that foot */
     for (let pass = 0; pass < 3; pass += 1) {
       order.forEach(([end, side], i) => {
@@ -871,22 +1045,166 @@ export function createSim(seed = 20270214) {
           rx * fwd.x + ry * fwd.y + rz * fwd.z - ax,
           rx * left.x + ry * left.y + rz * left.z - ay,
           rx * up.x + ry * up.y + rz * up.z - az,
-          side
+          side,
+          target.down ? 1.45 : 1.1
         );
         const at = legFK(solved.q, side);
         legs.push({
           q: solved.q,
+          side,
           hip: world(ax + at.hip.x, ay + at.hip.y, az + at.hip.z),
           knee: world(ax + at.knee.x, ay + at.knee.y, az + at.knee.z),
           foot: world(ax + at.foot.x, ay + at.foot.y, az + at.foot.z),
           target,
           down: target.down,
           stretched: solved.stretched,
-          folded: solved.folded
+          folded: solved.folded,
+          drop: solved.drop
         });
       }
     });
     return { base, fwd, left, up, yaw, pitch, roll, legs };
+  };
+  const pose = () => poseAt(path, travel + HIP_SPAN / 2, hindS);
+
+  /* The step assumed after `node` when the real one is not known yet: straight on, level. */
+  const beyond = (node) => {
+    const c = Math.cos(node.h) * STEP_NOM;
+    const s = Math.sin(node.h) * STEP_NOM;
+    return {
+      x: node.x + c, y: node.y + s, z: node.z, h: node.h, span: STEP_NOM, hop: 0.1, roll: 0, win: plainWin(STEP_NOM), lift: [0.15, 0.15],
+      feet: node.feet.map((f) => ({ x: f.x + c, y: f.y + s, z: f.z })), S: node.S + STEP_NOM
+    };
+  };
+
+  /* World positions of the outline points of one leg, written to out[at...] as x, y, z triples. */
+  const outline = (p, leg, out, at) => {
+    const c = Math.cos(leg.q[0]);
+    const s = Math.sin(leg.q[0]);
+    const ax = p.left.x * c + p.up.x * s;      // knee axis
+    const ay = p.left.y * c + p.up.y * s;
+    const az = p.left.z * c + p.up.z * s;
+    const side = leg.side;
+    let n = at;
+    const scan = (top, bottom, len, edge) => {
+      const zx = (top.x - bottom.x) / len;
+      const zy = (top.y - bottom.y) / len;
+      const zz = (top.z - bottom.z) / len;
+      const fx = ay * zz - az * zy;
+      const fy = az * zx - ax * zz;
+      const fz = ax * zy - ay * zx;
+      for (const [f, d, , lat] of edge) {
+        out[n] = top.x + fx * f + zx * d + ax * lat * side;
+        out[n + 1] = top.y + fy * f + zy * d + ay * lat * side;
+        out[n + 2] = top.z + fz * f + zz * d + az * lat * side;
+        n += 3;
+      }
+    };
+    scan(leg.hip, leg.knee, L1, THIGH_EDGE);
+    scan(leg.knee, leg.foot, L2, SHANK_EDGE);
+  };
+  const ROOM = [...THIGH_EDGE, ...SHANK_EDGE].map((point) => point[2]);
+
+  /*
+   * True if the whole robot gets through the step parent -> node as the step is set up now:
+   * every pose on the way is worked out as it will be drawn, and no leg may touch a stone or lose its planted foot.
+   * The front legs are followed up to the landing; the hind legs a body length further, over an assumed next step.
+   * Between two poses each outline point is followed along a straight line, so a thin edge is not stepped over.
+   */
+  const SPARE = 0.015;
+  let now = new Float64Array(4 * EDGE_POINTS * 3);
+  let before = new Float64Array(4 * EDGE_POINTS * 3);
+  let ceil = [0, 0, 0, 0];             // per leg: the highest stone top near it, or -Infinity if all of them are below the leg
+  let ceilBefore = [0, 0, 0, 0];
+  /* Highest stone top in the grid cells around the leg; -Infinity if nothing there reaches the lowest part of the leg. */
+  const groundNear = (leg) => {
+    const x0 = Math.floor((Math.min(leg.hip.x, leg.knee.x, leg.foot.x) - 0.1) / CELL);
+    const x1 = Math.floor((Math.max(leg.hip.x, leg.knee.x, leg.foot.x) + 0.1) / CELL);
+    const y0 = Math.floor((Math.min(leg.hip.y, leg.knee.y, leg.foot.y) - 0.1) / CELL);
+    const y1 = Math.floor((Math.max(leg.hip.y, leg.knee.y, leg.foot.y) + 0.1) / CELL);
+    let top = -Infinity;
+    for (let ix = x0; ix <= x1; ix += 1) {
+      for (let iy = y0; iy <= y1; iy += 1) {
+        const hi = tops.get(cellKey(ix, iy));
+        if (hi !== undefined && hi > top) top = hi;
+      }
+    }
+    return top > Math.min(leg.hip.z, leg.knee.z, leg.foot.z) - 0.14 ? top : -Infinity;
+  };
+  const limbsClear = (parent, node, slack = 0) => {
+    const list = [];
+    for (let n = parent, i = 0; n && i < 4; n = n.prev, i += 1) list.unshift(n);
+    list.push(node, beyond(node));
+    const end = node.S + HIP_SPAN + SWEEP + LEAD + 0.04;
+    let first = true;
+    let hindS;
+    for (let s = parent.S; s <= end; s += 0.045) {
+      hindS = hindTravel(list, s, hindS);
+      const p = poseAt(list, s, hindS);
+      [now, before] = [before, now];
+      [ceil, ceilBefore] = [ceilBefore, ceil];
+      for (let k = s <= node.S ? 0 : 2; k < 4; k += 1) {
+        const leg = p.legs[k];
+        /* a planted foot must stay well within reach: not folded up, and not close to the line of the hip joint, where the leg would swing out sideways */
+        if (leg.down && (leg.folded || (!slack && (Math.abs(leg.q[0]) > 0.85 || leg.drop < 0.13)))) return false;
+        /* legs on the new step need some room to spare; hind legs still finishing the step before were already passed with that room */
+        const spare = k >= 2 && hindS < parent.S + SWEEP ? 0 : SPARE;
+        const at = k * EDGE_POINTS * 3;
+        ceil[k] = groundNear(leg);
+        if (ceil[k] === -Infinity) continue;                                      // nothing near this leg reaches up to it
+        outline(p, leg, now, at);
+        const swept = !first && ceilBefore[k] !== -Infinity;                       // the outline of the pose before is known
+        const top = swept ? Math.max(ceil[k], ceilBefore[k]) : ceil[k];
+        for (let i = 0; i < EDGE_POINTS; i += 1) {
+          const j = at + i * 3;
+          const need = ROOM[i] + spare - slack;
+          const x = now[j];
+          const y = now[j + 1];
+          const z = now[j + 2] - need;
+          if (z >= top && (!swept || before[j + 2] - need >= top)) continue;     // above every stone near the leg
+          let hit = buried(x, y, z);
+          if (!hit && swept) {
+            const dx = (before[j] - x) / 3;
+            const dy = (before[j + 1] - y) / 3;
+            const dz = (before[j + 2] - need - z) / 3;
+            hit = buried(x + dx, y + dy, z + dz) || buried(x + 2 * dx, y + 2 * dy, z + 2 * dz);
+          }
+          if (hit) return false;
+        }
+      }
+      first = false;
+    }
+    return true;
+  };
+  const holds = (parent, node, slack = 0) => {
+    node.lift = swingLift(parent, node);
+    return flightClear(parent, node) && limbsClear(parent, node, slack);
+  };
+
+  /*
+   * Set up the step parent -> node so that it passes the full check, trying in turn a later drop (or an earlier climb) and a higher hop.
+   * Returns false if nothing works; the node is then left as it was.
+   * `slack` gives up part of the spare room the check normally asks for (used only when the search has run out of steps).
+   */
+  const settle = (parent, node, slack = 0) => {
+    node.prev = parent;
+    node.S = parent.S + node.span;
+    const keep = { win: node.win, hop: node.hop, lift: node.lift };
+    const key = stepKey(parent, node);
+    const known = settled.get(key);
+    if (known) {
+      Object.assign(node, known);
+      return true;
+    }
+    for (const setup of setups(node.span, node.z - parent.z)) {
+      Object.assign(node, setup);
+      if (holds(parent, node, slack)) {
+        if (!slack) settled.set(key, { win: node.win, hop: node.hop, lift: node.lift });
+        return true;
+      }
+    }
+    Object.assign(node, keep);
+    return false;
   };
 
   /* ---------------------------------------------------------------- run */
@@ -897,7 +1215,8 @@ export function createSim(seed = 20270214) {
       path.push({
         x, y: 0, z: 0, h: 0, span: STEP_NOM, hop: 0.1, cost: 0, roll: 0, from: { x: x - STEP_NOM, y: 0, z: 0 },
         feet: [1, -1].map((side) => ({ x, y: side * HIP_Y, z: 0, stone: deck })),
-        S: i * STEP_NOM, clear: [0, 0], frontAt: -9, hindAt: -9
+        win: plainWin(STEP_NOM), lift: [0.15, 0.15], prev: path[i - 1] || null,
+        S: i * STEP_NOM, frontAt: -9, hindAt: -9
       });
     }
     landIndex = 3;
@@ -906,7 +1225,7 @@ export function createSim(seed = 20270214) {
     path[3].hindAt = null;
     chain.push(path[3]);
     travel = path[3].S - SWEEP - HIP_SPAN / 2 - 0.02;
-    hindS = hindTravel(travel + HIP_SPAN / 2);
+    hindS = hindTravel(path, travel + HIP_SPAN / 2);
     tree = search(path[3], null, 0);
   };
 
@@ -917,20 +1236,21 @@ export function createSim(seed = 20270214) {
     while (frontS >= path[landIndex].S - SWEEP) {
       path[landIndex].frontAt = time;
       if (!tree.best.length) forced += 1;
-      const next = tree.best.length ? tree.best[0] : forcedStep(path[landIndex]);
+      const next = tree.best.length ? tree.best[0] : rescue(path[landIndex], tree);
       commit(next);
       tree.died = time;
       oldTree = tree;
       tree = search(next, oldTree.best.slice(1), time);
       landIndex += 1;
     }
-    hindS = Math.max(hindS, hindTravel(frontS));
+    hindS = Math.max(hindS, hindTravel(path, frontS));
     while (hindIndex < path.length - 1 && hindS >= path[hindIndex].S - SWEEP) {
       path[hindIndex].hindAt = time;
       hindIndex += 1;
     }
     while (path.length > 8 && hindIndex > 4) {
       path.shift();
+      path[0].prev = null;
       landIndex -= 1;
       hindIndex -= 1;
     }
@@ -938,7 +1258,7 @@ export function createSim(seed = 20270214) {
     if (stones.some((stone) => stone.cx + stone.r < behind)) {
       stones.filter((stone) => stone.cx + stone.r < behind).forEach(removeStone);
     }
-    while (chain.length > 2 && chain[1].x < behind) chain.shift();
+    while (chain.length > 2 && chain[1].x < behind) { chain.shift(); chain[0].prev = null; }
     growTerrain(path[path.length - 1].x + 9);
   };
 
@@ -958,6 +1278,7 @@ export function createSim(seed = 20270214) {
     get landIndex() { return landIndex; },
     get hindIndex() { return hindIndex; },
     get forced() { return forced; },
+    get unsure() { return unsure; },
     get fallbacks() { return fallbacks; }
   };
 }
