@@ -24,6 +24,8 @@ A command-line workflow is included in `DEPLOYMENT.md`.
 
 ## Updating the website
 
+GitHub Pages lets browsers keep files for ten minutes. After changing `styles.css`, `publications.js`, or `main.js`, change the `?v=` value after its name in `index.html` so visitors get the new file at once. Give a replaced picture or video a new file name for the same reason.
+
 ### Biography, research interests, education, and contact
 
 Edit `index.html`.
@@ -47,7 +49,7 @@ Publication pictures use YouTube thumbnail URLs where a paper video is available
 
 ### Robots and the recovery video
 
-The "Robots" section is written directly in `index.html`. A link such as `#paper-ifm-2023` jumps to the paper with that `id` in `publications.js`.
+The "Robots" section is written directly in `index.html`. The photos come from the RAI Lab robots page.
 
 The looping video has a wide file and a portrait file for narrow screens (`assets/videos/`), each with a poster in `assets/images/`. It plays only while on screen, has a pause button, and does not start by itself when reduced motion is requested. If the panel layout changes, update the caption columns in `styles.css` (`.loop-video figcaption`).
 
@@ -112,7 +114,7 @@ assets/models/raibo2.json          Simplified Raibo2 link meshes for the animati
 assets/images/profile.jpg          Profile portrait
 assets/images/*.svg                Local publication-image fallbacks
 assets/images/paper-*.jpg          Publication pictures taken from paper figures
-assets/images/robot-*.jpg          Photos in the Robots section
+assets/images/mini-cheetah.jpg     Robots section photos, with raibo1.jpg and raibo2.jpg
 assets/videos/                     Mini Cheetah recovery loop (wide and portrait)
 tools/recovery-video/              Scripts that edit the recovery loop
 assets/files/Hyeongjun_Kim_CV.pdf  Curriculum vitae

@@ -342,17 +342,12 @@ a.publication-thumb:hover img, a.publication-thumb:focus-visible img { transform
 .mark { color: var(--mark); font-style: normal; font-weight: 720; }
 .is-first-author h3, .is-first-author .author-self { color: var(--mark); }
 
-.publication-item, .project { scroll-margin-top: 84px; }
+.project { scroll-margin-top: 84px; }
 
 .robot-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
-.robot-card img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-soft); }
-.robot-card h3 { margin: 16px 0 0; font-size: 18px; letter-spacing: -0.022em; }
-.robot-card p { margin: 4px 0 0; color: var(--text-soft); font-size: 13px; }
-.robot-card ul { margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); list-style: none; }
-.robot-card li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); color: var(--text-soft); font-size: 12px; }
-.robot-card li a { color: var(--accent); font-weight: 650; }
-.robot-card li a:hover { text-decoration: underline; }
-.robot-card li span { color: var(--text-faint); font-size: 11px; white-space: nowrap; }
+.robot-card img { width: 100%; height: auto; aspect-ratio: 7 / 6; object-fit: cover; border-radius: 10px; background: var(--bg-soft); }
+.robot-card h3 { margin: 14px 0 0; font-size: 18px; letter-spacing: -0.022em; }
+.robot-card p { margin: 2px 0 0; color: var(--text-soft); font-size: 13px; }
 
 .project { margin-top: clamp(52px, 6.5vw, 76px); }
 .project-copy h3 { margin: 0; font-size: clamp(22px, 2.6vw, 28px); line-height: 1.25; letter-spacing: -0.03em; }
@@ -419,7 +414,6 @@ a.publication-thumb:hover img, a.publication-thumb:focus-visible img { transform
   .portrait-wrap { width: 210px; }
   .interest-list { grid-template-columns: 1fr; gap: 22px; }
   .robot-list { gap: 20px; }
-  .robot-card li { flex-direction: column; gap: 0; }
 }
 
 @media (max-width: 680px) {
@@ -447,7 +441,6 @@ a.publication-thumb:hover img, a.publication-thumb:focus-visible img { transform
   .edu-list li { grid-template-columns: 42px minmax(0, 1fr); }
   .edu-list time { grid-column: 2; }
   .robot-list { grid-template-columns: 1fr; gap: 34px; }
-  .robot-card li { flex-direction: row; gap: 12px; }
   .loop-frame video { aspect-ratio: 720 / 980; }
   .loop-video figcaption { grid-template-columns: 1fr 1fr; gap: 8px 6px; }
   .loop-video figcaption span:last-child { grid-column: 1 / -1; }

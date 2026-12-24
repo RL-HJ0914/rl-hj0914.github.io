@@ -31,8 +31,4 @@ The list was synced with the Google Scholar profile (9 entries, 940 citations, h
 - Videos (RAI Lab channel): PolyMorph https://www.youtube.com/watch?v=XT9RutMmEIo, PAKE https://www.youtube.com/watch?v=LYUzyUugQB4
 - Legged robots Review: Science Robotics 11(121), eaej8964, 23 Dec. 2026, https://doi.org/10.1126/scirobotics.aej8964. Added 24 Dec. 2026 from the publisher page; the Scholar citation line was not refreshed. The picture is a crop of Fig. 5 from the accepted manuscript.
 
-Robots used in the hardware experiments, for the Robots section:
-
-- Mini Cheetah: concurrent training (arXiv 2202.05481), IFM (arXiv 2311.02304)
-- Raibo1: deformable terrain, state estimation (arXiv 2402.00366, "Raibo"), high-speed control and navigation
-- Raibo2: marathon paper
+Robots section photos: https://railab.kaist.ac.kr/sections/robots.html (cropped)

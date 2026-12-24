@@ -109,7 +109,7 @@
         .join("");
       const first = isFirstAuthor(paper);
       return `
-        <article class="publication-item${first ? " is-first-author" : ""}" id="paper-${escapeHtml(paper.id)}">
+        <article class="publication-item${first ? " is-first-author" : ""}">
           ${thumbFor(paper)}
           <div class="publication-main">
             <p class="publication-meta"><span>${paper.year}</span>${first ? `<span class="first-tag">First author</span>` : ""}</p>
