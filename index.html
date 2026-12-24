@@ -58,6 +58,7 @@
       <nav class="desktop-nav" aria-label="Primary navigation">
         <a href="#about">About</a>
         <a href="#publications">Publications</a>
+        <a href="#robots">Robots</a>
         <a href="assets/files/Hyeongjun_Kim_CV.pdf" target="_blank" rel="noopener noreferrer">CV</a>
       </nav>
       <div class="header-actions">
@@ -73,6 +74,7 @@
     <nav class="mobile-nav" aria-label="Mobile navigation">
       <a href="#about">About</a>
       <a href="#publications">Publications</a>
+      <a href="#robots">Robots</a>
       <a href="assets/files/Hyeongjun_Kim_CV.pdf" target="_blank" rel="noopener noreferrer">CV</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -170,6 +172,74 @@
           <a class="button small" href="https://scholar.google.com/citations?user=2YzbVi8AAAAJ&hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a>
         </div>
         <div class="publication-list" id="publication-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section border-section" id="robots" aria-labelledby="robots-title">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-label">Robots</p>
+            <h2 id="robots-title">Robots I have worked with</h2>
+          </div>
+        </div>
+
+        <div class="robot-list">
+          <article class="robot-card">
+            <img src="assets/images/robot-mini-cheetah.jpg" alt="Mini Cheetah standing on a mat in the lab" width="720" height="480" loading="lazy" decoding="async">
+            <h3>Mini Cheetah</h3>
+            <p>A small, light quadruped designed by the MIT Biomimetic Robotics Lab.</p>
+            <ul>
+              <li><a href="#fall-recovery">Fall recovery</a><span>2021</span></li>
+              <li><a href="#paper-concurrent-training-2022">Concurrent training</a><span>RA-L 2022</span></li>
+              <li><a href="#paper-ifm-2023">Imitating and finetuning MPC</a><span>RA-L 2023</span></li>
+            </ul>
+          </article>
+          <article class="robot-card">
+            <img src="assets/images/robot-raibo1.jpg" alt="Raibo1 pushing off a vertical wall while running" width="720" height="480" loading="lazy" decoding="async">
+            <h3>Raibo1</h3>
+            <p>A mid-size quadruped built at RAI Lab, KAIST.</p>
+            <ul>
+              <li><a href="#paper-deformable-terrain-2023">Deformable terrain</a><span>Science Robotics 2023</span></li>
+              <li><a href="#paper-state-estimation-2025">State estimation</a><span>ICRA 2025</span></li>
+              <li><a href="#paper-high-speed-2025">High-speed navigation</a><span>Science Robotics 2025</span></li>
+            </ul>
+          </article>
+          <article class="robot-card">
+            <img src="assets/images/robot-raibo2.jpg" alt="Raibo2 leaping from one wooden box toward another outdoors" width="720" height="480" loading="lazy" decoding="async">
+            <h3>Raibo2</h3>
+            <p>The larger successor of Raibo1, also built at RAI Lab.</p>
+            <ul>
+              <li><a href="#paper-raibo2-marathon-2026">Marathon on one charge</a><span>Nature 2026</span></li>
+              <li>Outdoor foothold planning<span>Ph.D. research</span></li>
+            </ul>
+          </article>
+        </div>
+
+        <article class="project" id="fall-recovery" aria-labelledby="fall-recovery-title">
+          <div class="project-copy">
+            <p class="section-label">Project · 2021</p>
+            <h3 id="fall-recovery-title">Mini Cheetah fall recovery</h3>
+            <p>Dropped at a steep tilt, Mini Cheetah swings its legs to level its body in the air, lands on its feet, and stands up.</p>
+          </div>
+          <figure class="loop-video">
+            <div class="loop-frame">
+              <video muted loop playsinline preload="metadata" width="1280" height="720" poster="assets/images/mini-cheetah-recovery-poster.jpg" data-poster="assets/images/mini-cheetah-recovery-poster.jpg" data-poster-mobile="assets/images/mini-cheetah-recovery-mobile-poster.jpg" aria-label="Mini Cheetah is dropped at a tilt twice, once in roll and once in pitch, and lands standing both times. Simulated drops from other orientations play beside it.">
+                <source src="assets/videos/mini-cheetah-recovery-mobile.mp4" type="video/mp4" media="(max-width: 680px)">
+                <source src="assets/videos/mini-cheetah-recovery.mp4" type="video/mp4">
+              </video>
+              <button class="loop-toggle" type="button" aria-label="Play video">
+                <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7 8 5-8 5V7Z"/></svg>
+                <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h3v10H8zM13 7h3v10h-3z"/></svg>
+              </button>
+            </div>
+            <figcaption>
+              <span>Real robot, tilted in roll <em>slow motion</em></span>
+              <span>Real robot, tilted in pitch <em>slow motion</em></span>
+              <span>Simulation</span>
+            </figcaption>
+          </figure>
+        </article>
       </div>
     </section>
 

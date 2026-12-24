@@ -4,6 +4,30 @@
  */
 window.PUBLICATIONS = [
   {
+    id: "legged-review-2026",
+    year: 2026,
+    date: "2026-12-23",
+    title: "Legged Robots for the Next Decade: From Locomotion to Mission-Ready Systems",
+    authors: ["Hyeongjun Kim", "Moonkyu Jung", "Filip Bjelonic", "Andrei Cramariuc", "Ioannis Dadiotis", "Victor Klemm", "Choongin Lee", "Marco Hutter", "Jemin Hwangbo"],
+    venue: "Science Robotics 11(121), eaej8964, 2026",
+    description: "A Review of how legged robots can move from agile locomotion to dependable missions, across hardware codesign, locomanipulation, environment modification, navigation under uncertainty, and multirobot cooperation.",
+    image: "assets/images/paper-legged-review.jpg",
+    fallbackImage: "assets/images/paper-placeholder.svg",
+    links: {
+      doi: "https://www.science.org/doi/10.1126/scirobotics.aej8964"
+    },
+    bibtex: `@article{kim2026legged,
+  title={Legged Robots for the Next Decade: From Locomotion to Mission-Ready Systems},
+  author={Kim, Hyeongjun and Jung, Moonkyu and Bjelonic, Filip and Cramariuc, Andrei and Dadiotis, Ioannis and Klemm, Victor and Lee, Choongin and Hutter, Marco and Hwangbo, Jemin},
+  journal={Science Robotics},
+  volume={11},
+  number={121},
+  pages={eaej8964},
+  year={2026},
+  doi={10.1126/scirobotics.aej8964}
+}`
+  },
+  {
     id: "raibo2-marathon-2026",
     year: 2026,
     title: "A Quadruped Robot Designed to Complete a Marathon on a Single Battery Charge",

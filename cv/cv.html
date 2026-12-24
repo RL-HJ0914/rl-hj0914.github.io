@@ -7,7 +7,7 @@
   <title>Hyeongjun Kim - Curriculum Vitae</title>
   <!-- Source of assets/files/Hyeongjun_Kim_CV.pdf. Rebuild with cv/build.sh after editing. -->
   <style>
-    @page { size: A4 portrait; margin: 10mm 15mm 8mm; }
+    @page { size: A4 portrait; margin: 8.5mm 15mm 7mm; }
     :root { --ink: #15181e; --soft: #454c58; --faint: #6f7886; --line: #d9dde3; --accent: #2457a6; --mark: #1f5fd0; }
     * { box-sizing: border-box; }
     html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -32,14 +32,14 @@
     .contact a { color: var(--accent); }
     .contact b { color: var(--faint); font-weight: 700; }
 
-    section { display: grid; grid-template-columns: 29mm minmax(0, 1fr); gap: 0 5mm; padding-top: 2.15mm; margin-top: 2.15mm; border-top: 0.2mm solid var(--line); }
+    section { display: grid; grid-template-columns: 29mm minmax(0, 1fr); gap: 0 5mm; padding-top: 1.75mm; margin-top: 1.75mm; border-top: 0.2mm solid var(--line); }
     header + section { border-top: 0; margin-top: 0.6mm; }
     h2 { margin: 0.15mm 0 0; color: var(--accent); font-size: 7.4pt; font-weight: 900; letter-spacing: 0.09em; line-height: 1.5; text-transform: uppercase; }
     .summary { color: var(--soft); font-size: 8.8pt; line-height: 1.45; }
     .summary strong { color: var(--ink); font-weight: 700; }
 
     .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 6mm; }
-    .row + .row { margin-top: 1.35mm; }
+    .row + .row { margin-top: 1.1mm; }
     .row strong { font-size: 8.9pt; font-weight: 700; }
     .row strong small { color: var(--soft); font-size: 8.35pt; font-weight: 400; }
     .mark, .row strong small.mark { color: var(--mark); font-weight: 700; }
@@ -48,14 +48,14 @@
     .row p { grid-column: 1 / -1; color: var(--soft); }
     .row p i { color: var(--ink); }
 
-    ol.pubs { margin: 0; padding: 0; list-style: none; counter-reset: pub 10; }
+    ol.pubs { margin: 0; padding: 0; list-style: none; counter-reset: pub 11; }
     ol.pubs li { position: relative; padding-left: 6.2mm; counter-increment: pub -1; break-inside: avoid; }
-    ol.pubs li + li { margin-top: 0.95mm; }
+    ol.pubs li + li { margin-top: 0.72mm; }
     ol.pubs li::before { content: counter(pub); position: absolute; left: 0; top: 0.1mm; width: 4.2mm; color: var(--faint); font-size: 7.8pt; font-weight: 700; text-align: right; }
     .pubs .t { display: block; font-size: 8.75pt; font-weight: 700; line-height: 1.3; }
-    .pubs .a { display: block; color: var(--soft); font-size: 7.9pt; line-height: 1.34; }
+    .pubs .a { display: block; color: var(--soft); font-size: 7.9pt; line-height: 1.27; }
     .pubs .a b { color: var(--ink); font-weight: 900; }
-    .pubs .v { display: block; color: var(--faint); font-size: 7.9pt; line-height: 1.34; }
+    .pubs .v { display: block; color: var(--faint); font-size: 7.9pt; line-height: 1.27; }
     .pubs .v i { color: var(--accent); font-style: italic; font-weight: 700; }
     .note { margin-top: 1.1mm; color: var(--faint); font-size: 7.4pt; }
 
@@ -92,6 +92,11 @@
     <h2>Publications</h2>
     <div>
       <ol class="pubs">
+        <li class="first">
+          <a class="t" href="https://doi.org/10.1126/scirobotics.aej8964">Legged Robots for the Next Decade: From Locomotion to Mission-Ready Systems</a>
+          <span class="a"><b>H. Kim</b>, M. Jung, F. Bjelonic, A. Cramariuc, I. Dadiotis, V. Klemm, C. Lee, M. Hutter, J. Hwangbo</span>
+          <span class="v"><i>Science Robotics</i> 11(121), eaej8964, 2026 · <b class="mark">first author</b></span>
+        </li>
         <li>
           <a class="t" href="https://doi.org/10.1038/s41586-026-11102-5">A Quadruped Robot Designed to Complete a Marathon on a Single Battery Charge</a>
           <span class="a">C. Lee*, D. Youm*, J. Park*, J. Lee, S. Choi, G. Ji, J. Mun, M. Jung, H. C. Choi, <b>H. Kim</b>, H. Oh, K. Nam, M. Lee, J. Hur, D. Choi, D. Kim, Y. An, J. Hwangbo</span>

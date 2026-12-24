@@ -98,7 +98,9 @@
 
   const renderPublications = () => {
     if (!publicationList) return;
-    const sorted = [...publications].sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));
+    /* newest first; `date` (YYYY-MM-DD) is optional and puts a paper ahead of the undated ones of its year */
+    const when = (paper) => String(paper.date || paper.year);
+    const sorted = [...publications].sort((a, b) => when(b).localeCompare(when(a)) || a.title.localeCompare(b.title));
 
     publicationList.innerHTML = sorted.map((paper) => {
       const links = Object.entries(paper.links || {})
@@ -107,7 +109,7 @@
         .join("");
       const first = isFirstAuthor(paper);
       return `
-        <article class="publication-item${first ? " is-first-author" : ""}">
+        <article class="publication-item${first ? " is-first-author" : ""}" id="paper-${escapeHtml(paper.id)}">
           ${thumbFor(paper)}
           <div class="publication-main">
             <p class="publication-meta"><span>${paper.year}</span>${first ? `<span class="first-tag">First author</span>` : ""}</p>
@@ -145,6 +147,33 @@
     menuToggle?.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   };
 
+  /* looping project video: plays while on screen, never by itself when reduced motion is requested */
+  const initLoopVideo = (figure) => {
+    const video = figure.querySelector("video");
+    const button = figure.querySelector(".loop-toggle");
+    if (!video || !button) return;
+    const narrow = window.matchMedia("(max-width: 680px)");
+    const setPoster = () => { video.poster = narrow.matches ? video.dataset.posterMobile : video.dataset.poster; };
+    let wanted = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let visible = false;
+    const label = () => {
+      figure.classList.toggle("is-playing", !video.paused);
+      button.setAttribute("aria-label", video.paused ? "Play video" : "Pause video");
+    };
+    const update = () => {
+      if (wanted && visible) video.play().catch(label);
+      else video.pause();
+    };
+    setPoster();
+    /* the two layouts are separate files, so reload when the breakpoint is crossed */
+    narrow.addEventListener("change", () => { setPoster(); video.load(); update(); });
+    video.addEventListener("play", label);
+    video.addEventListener("pause", label);
+    button.addEventListener("click", () => { wanted = video.paused; visible = true; update(); });
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }, { threshold: 0.25 }).observe(video);
+    label();
+  };
+
   const openBibtex = (paperId) => {
     const paper = publications.find((item) => item.id === paperId);
     if (!paper || !dialog || !bibtexContent || !dialogTitle) return;
@@ -156,6 +185,7 @@
 
   renderPublications();
   initTheme();
+  document.querySelectorAll(".loop-video").forEach(initLoopVideo);
 
   themeToggle?.addEventListener("click", toggleTheme);
   menuToggle?.addEventListener("click", () => setMenuState(!body.classList.contains("menu-open")));

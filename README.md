@@ -40,9 +40,24 @@ assets/js/publications.js
 - `links` may contain `project`, `paper`, `doi`, `video`, or `data`.
 - `bibtex` powers the copyable BibTeX dialog.
 - The small picture beside each paper is its `image`; it links to `links.video` when there is one.
+- `date` (`YYYY-MM-DD`) is optional. Papers are listed newest first; within a year, dated ones come before undated ones.
 - A paper counts as first-author work, and is shown in the highlight colour (`--mark`), when my name is first in `authors`.
 
 Publication pictures use YouTube thumbnail URLs where a paper video is available. Each entry also has a local SVG fallback in `assets/images/`.
+
+### Robots and the recovery video
+
+The "Robots" section is written directly in `index.html`. A link such as `#paper-ifm-2023` jumps to the paper with that `id` in `publications.js`.
+
+The looping video has a wide file and a portrait file for narrow screens (`assets/videos/`), each with a poster in `assets/images/`. It plays only while on screen, has a pause button, and does not start by itself when reduced motion is requested. If the panel layout changes, update the caption columns in `styles.css` (`.loop-video figcaption`).
+
+To re-edit it, run the scripts in `tools/recovery-video/` (needs ffmpeg, NumPy, and OpenCV) on the three original clips, which are not in this repository:
+
+```bash
+python panels.py CLIP_DIR WORK_DIR x    # real drop, roll; use y for pitch
+python sim.py CLIP_DIR WORK_DIR         # simulated drops
+python assemble.py WORK_DIR OUT_DIR wide     # or mobile
+```
 
 ### Hero animation
 
@@ -96,6 +111,10 @@ assets/vendor/three/               three.js subset used by the animation
 assets/models/raibo2.json          Simplified Raibo2 link meshes for the animation
 assets/images/profile.jpg          Profile portrait
 assets/images/*.svg                Local publication-image fallbacks
+assets/images/paper-*.jpg          Publication pictures taken from paper figures
+assets/images/robot-*.jpg          Photos in the Robots section
+assets/videos/                     Mini Cheetah recovery loop (wide and portrait)
+tools/recovery-video/              Scripts that edit the recovery loop
 assets/files/Hyeongjun_Kim_CV.pdf  Curriculum vitae
 .nojekyll                          Prevents Jekyll processing
 ```
