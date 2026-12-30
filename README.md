@@ -53,7 +53,7 @@ The "Robots" section is written directly in `index.html`. The photos come from t
 
 The Mini Cheetah video has a wide file and a portrait file for narrow screens (`assets/videos/`), each with a poster in `assets/images/`. It plays only while on screen, has a pause button, and does not start by itself when reduced motion is requested. If the panel layout changes, update the caption columns in `styles.css` (`.loop-video figcaption`).
 
-The Raibo1 parkour and Raibo2 recovery videos work the same way, but both files of each are 16:9 (`.loop-frame.is-wide`) and load only when scrolled into view. Neither has sound. The parkour video is the whole original clip; the recovery video is 0:15 to 1:01 of its original.
+The Raibo1 parkour and Raibo2 recovery videos work the same way, but both files of each are 16:9 (`.loop-frame.is-wide`) and load only when scrolled into view. Neither has sound. The parkour video is the original clip without its title card (from 1.77 s); the recovery video is 0:15 to 1:01 of its original.
 
 To re-edit the Mini Cheetah video, run the scripts in `tools/recovery-video/` (needs ffmpeg, NumPy, and OpenCV) on the three original clips, which are not in this repository:
 
@@ -63,7 +63,7 @@ python sim.py CLIP_DIR WORK_DIR         # simulated drops
 python assemble.py WORK_DIR OUT_DIR wide     # or mobile
 ```
 
-The YouTube project video (`.embed-video`) shows a still and opens the player in place when clicked. To add another, copy the block and change the video ID in `href`, `data-youtube`, and the image address.
+The YouTube project video (`.embed-video`) plays muted and looping while on screen, in the YouTube player. The still shows until it runs; with reduced motion it waits for a click. To add another, copy the block and change the video ID in `href`, `data-youtube`, and the image address; `data-end` (seconds, optional) restarts the video before a black ending.
 
 ### Hero animation
 

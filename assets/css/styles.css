@@ -352,6 +352,8 @@ a.publication-thumb:hover img, a.publication-thumb:focus-visible img { transform
 .project { margin-top: clamp(52px, 6.5vw, 76px); }
 .project-copy h3 { margin: 0; font-size: clamp(22px, 2.6vw, 28px); line-height: 1.25; letter-spacing: -0.03em; }
 .project-copy p:not(.section-label) { max-width: 690px; margin: 10px 0 0; color: var(--text-soft); font-size: 14px; }
+.project-copy p.project-credit:not(.section-label) { margin-top: 6px; font-size: 13px; }
+.project-credit strong { color: var(--text); font-weight: 680; }
 .loop-video { margin: 24px 0 0; }
 .loop-frame { position: relative; overflow: hidden; border-radius: var(--radius); background: #0f1318; }
 .loop-frame video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
@@ -371,6 +373,9 @@ a.publication-thumb:hover img, a.publication-thumb:focus-visible img { transform
 .embed-frame a, .embed-frame img, .embed-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
 .embed-frame a:focus-visible { outline-offset: -4px; }
 .embed-frame img { object-fit: cover; }
+.embed-frame iframe { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity var(--transition); }
+.embed-frame.is-live iframe { opacity: 1; pointer-events: auto; }
+.embed-frame.is-live a { visibility: hidden; transition: visibility 0s 300ms; }
 .embed-video .media-play { inset: 50% auto auto 50%; width: 64px; height: 64px; transform: translate(-50%, -50%); }
 .embed-video .media-play svg { width: 28px; height: 28px; }
 .embed-video figcaption { margin-top: 10px; color: var(--text-faint); font-size: 12px; font-weight: 520; }

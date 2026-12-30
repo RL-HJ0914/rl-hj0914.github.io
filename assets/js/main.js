@@ -174,20 +174,59 @@
     label();
   };
 
-  /* YouTube video: a still until it is clicked, then the player opens in its place */
+  /* YouTube video: plays muted and looping while on screen. The still stays until it runs;
+     when reduced motion is requested nothing loads until the still is clicked. */
   const initEmbed = (link) => {
-    link.addEventListener("click", (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-      event.preventDefault();
-      const player = document.createElement("iframe");
-      player.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(link.dataset.youtube)}?autoplay=1&rel=0&playsinline=1`;
+    const frame = link.parentElement;
+    const id = encodeURIComponent(link.dataset.youtube);
+    const host = "https://www.youtube-nocookie.com";
+    let player = null;
+    let visible = false;
+    let wanted = true;
+    const end = Number(link.dataset.end) || Infinity; /* seconds; skips a black ending */
+    const send = (message) => player?.contentWindow?.postMessage(JSON.stringify(message), host);
+    const command = (func, args = []) => send({ event: "command", func, args });
+    const reveal = () => frame.classList.add("is-live");
+    const open = (clicked) => {
+      player = document.createElement("iframe");
+      player.src = `${host}/embed/${id}?autoplay=1&mute=${clicked ? 0 : 1}&controls=${clicked ? 1 : 0}&loop=1&playlist=${id}&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`;
       player.title = link.dataset.title || "Video";
       player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
       player.allowFullscreen = true;
       player.referrerPolicy = "strict-origin-when-cross-origin";
-      link.replaceWith(player);
-      player.focus();
+      /* ask the player to report its state */
+      player.addEventListener("load", () => send({ event: "listening", id: 1, channel: "widget" }));
+      frame.append(player);
+      if (clicked) reveal();
+    };
+    window.addEventListener("message", (event) => {
+      if (!player || event.source !== player.contentWindow || event.origin !== host) return;
+      let info;
+      try { info = JSON.parse(event.data).info; } catch { return; }
+      const state = info?.playerState;
+      if (info?.currentTime > end) command("seekTo", [0, true]);
+      if (state === 1) {
+        wanted = true;
+        reveal();
+        if (!visible) command("pauseVideo");
+      } else if (state === 2 && visible) {
+        wanted = false; /* paused by the viewer */
+      }
     });
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      if (!player) return open(true);
+      reveal();
+      command("playVideo");
+    });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) wanted = false;
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (!visible) command("pauseVideo");
+      else if (wanted && player) command("playVideo");
+      else if (wanted) open(false);
+    }, { threshold: 0.25 }).observe(frame);
   };
 
   const openBibtex = (paperId) => {
