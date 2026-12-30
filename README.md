@@ -47,13 +47,15 @@ assets/js/publications.js
 
 Publication pictures use YouTube thumbnail URLs where a paper video is available. Each entry also has a local SVG fallback in `assets/images/`.
 
-### Robots and the recovery video
+### Robots and the project videos
 
 The "Robots" section is written directly in `index.html`. The photos come from the RAI Lab robots page.
 
-The looping video has a wide file and a portrait file for narrow screens (`assets/videos/`), each with a poster in `assets/images/`. It plays only while on screen, has a pause button, and does not start by itself when reduced motion is requested. If the panel layout changes, update the caption columns in `styles.css` (`.loop-video figcaption`).
+The Mini Cheetah video has a wide file and a portrait file for narrow screens (`assets/videos/`), each with a poster in `assets/images/`. It plays only while on screen, has a pause button, and does not start by itself when reduced motion is requested. If the panel layout changes, update the caption columns in `styles.css` (`.loop-video figcaption`).
 
-To re-edit it, run the scripts in `tools/recovery-video/` (needs ffmpeg, NumPy, and OpenCV) on the three original clips, which are not in this repository:
+The Raibo1 parkour and Raibo2 recovery videos work the same way, but both files of each are 16:9 (`.loop-frame.is-wide`) and load only when scrolled into view. Neither has sound. The parkour video is the whole original clip; the recovery video is 0:15 to 1:01 of its original.
+
+To re-edit the Mini Cheetah video, run the scripts in `tools/recovery-video/` (needs ffmpeg, NumPy, and OpenCV) on the three original clips, which are not in this repository:
 
 ```bash
 python panels.py CLIP_DIR WORK_DIR x    # real drop, roll; use y for pitch

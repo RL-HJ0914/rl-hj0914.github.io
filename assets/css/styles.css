@@ -355,6 +355,7 @@ a.publication-thumb:hover img, a.publication-thumb:focus-visible img { transform
 .loop-video { margin: 24px 0 0; }
 .loop-frame { position: relative; overflow: hidden; border-radius: var(--radius); background: #0f1318; }
 .loop-frame video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.loop-frame.is-wide video { object-fit: cover; }
 .loop-toggle { position: absolute; right: 12px; bottom: 12px; display: grid; width: 38px; height: 38px; place-items: center; padding: 0; border: 1px solid rgba(255,255,255,.7); border-radius: 50%; background: rgba(15, 20, 27, .62); color: #fff; cursor: pointer; transition: opacity var(--transition); }
 .loop-toggle svg { width: 18px; height: 18px; fill: currentColor; stroke: none; }
 .loop-toggle .icon-pause, .is-playing .loop-toggle .icon-play { display: none; }
@@ -450,7 +451,7 @@ a.publication-thumb:hover img, a.publication-thumb:focus-visible img { transform
   .edu-list li { grid-template-columns: 42px minmax(0, 1fr); }
   .edu-list time { grid-column: 2; }
   .robot-list { grid-template-columns: 1fr; gap: 34px; }
-  .loop-frame video { aspect-ratio: 720 / 980; }
+  .loop-frame:not(.is-wide) video { aspect-ratio: 720 / 980; }
   .embed-video .media-play { width: 48px; height: 48px; }
   .embed-video .media-play svg { width: 22px; height: 22px; }
   .loop-video figcaption { grid-template-columns: 1fr 1fr; gap: 8px 6px; }
