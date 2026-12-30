@@ -61,6 +61,8 @@ python sim.py CLIP_DIR WORK_DIR         # simulated drops
 python assemble.py WORK_DIR OUT_DIR wide     # or mobile
 ```
 
+The YouTube project video (`.embed-video`) shows a still and opens the player in place when clicked. To add another, copy the block and change the video ID in `href`, `data-youtube`, and the image address.
+
 ### Hero animation
 
 The "Research focus" band below the introduction is drawn in 3D by `assets/js/foothold-3d.js` (three.js, self-hosted subset in `assets/vendor/three/`). The motion comes from `assets/js/foothold-sim.js`, which has no drawing code:

@@ -174,6 +174,22 @@
     label();
   };
 
+  /* YouTube video: a still until it is clicked, then the player opens in its place */
+  const initEmbed = (link) => {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      const player = document.createElement("iframe");
+      player.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(link.dataset.youtube)}?autoplay=1&rel=0&playsinline=1`;
+      player.title = link.dataset.title || "Video";
+      player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      player.allowFullscreen = true;
+      player.referrerPolicy = "strict-origin-when-cross-origin";
+      link.replaceWith(player);
+      player.focus();
+    });
+  };
+
   const openBibtex = (paperId) => {
     const paper = publications.find((item) => item.id === paperId);
     if (!paper || !dialog || !bibtexContent || !dialogTitle) return;
@@ -186,6 +202,7 @@
   renderPublications();
   initTheme();
   document.querySelectorAll(".loop-video").forEach(initLoopVideo);
+  document.querySelectorAll("a[data-youtube]").forEach(initEmbed);
 
   themeToggle?.addEventListener("click", toggleTheme);
   menuToggle?.addEventListener("click", () => setMenuState(!body.classList.contains("menu-open")));

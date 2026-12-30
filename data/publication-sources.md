@@ -32,3 +32,4 @@ The list was synced with the Google Scholar profile (9 entries, 940 citations, h
 - Legged robots Review: Science Robotics 11(121), eaej8964, 23 Dec. 2026, https://doi.org/10.1126/scirobotics.aej8964. Added 24 Dec. 2026 from the publisher page; the Scholar citation line was not refreshed. The picture is a crop of Fig. 5 from the accepted manuscript.
 
 Robots section photos: https://railab.kaist.ac.kr/sections/robots.html (cropped)
+Side flip and backflip video: https://www.youtube.com/watch?v=HBZj66ZdqWg (RAION Robotics channel, July 2026)
